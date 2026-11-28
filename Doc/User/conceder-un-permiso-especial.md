@@ -28,7 +28,7 @@ El permiso se concede a un **rol**, y lo tienen todos los usuarios de ese rol.
 
 ![Pestaña Reglas de un rol, con el menú de permisos especiales desplegado y las casillas Mostrar y Permitir modificar del permiso marcadas](../Assets/conceder-un-permiso-especial/02-reglas-del-rol.png)
 
-⚠️ Marcar la casilla de la fila **Menú Permisosespeciales** concede **todos** los permisos especiales a la vez, igual que marcar un menú entero concede todas sus páginas.
+⚠️ La fila **Menú Permisosespeciales** tiene una casilla en cada columna. La de **Permitir modificar** concede **todos** los permisos especiales a la vez, igual que marcar un menú entero concede todas sus páginas. La de **Mostrar** no concede ninguno: sólo da acceso a sus páginas.
 
 Para **quitarlo**, desmarca **Permitir modificar** (o las dos casillas) y guarda.
 
@@ -60,7 +60,7 @@ La columna **Se lo conceden** dice por qué roles le llega a cada uno. Si quitas
 
 Cuando falta el permiso, el programa muestra un aviso como «Falta el permiso especial «Reabrir un parte cerrado». Lo concede un administrador en la ficha del rol: acceso a la página PermisoReabrirParte con «modificar».». Concédelo como se explica arriba.
 
-Si el aviso dice que el permiso **no está instalado**, el plugin que lo declara no está activo: hasta que se active, la operación se niega a todos, también a los administradores.
+Si el aviso dice que el permiso **no está instalado**, la operación se niega a todos, también a los administradores. Comprueba que el plugin que lo declara esté activo.
 
 ## Ver también
 

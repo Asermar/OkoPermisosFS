@@ -47,7 +47,7 @@ class PermisoReabrirParte extends PermisoEspecial
 - **El nombre de la clase es el nombre de la página**, así que cabe en **40 caracteres**.
 - **`titulo()`** es obligatorio y devuelve una **clave de traducción**, que se guarda como título de la página: como mucho **50 caracteres**.
 - **`familia()`** agrupa los permisos. Es otra clave de traducción y admite como mucho **20 caracteres** (la constante `PermisoEspecial::FAMILIA_MAX`). Una clave más larga **no se recorta**, porque recortada ya no traduciría: el permiso se da de alta sin familia y sale un aviso que dice qué clave hay que acortar.
-- **`descripcion()`** y **`detalles()`** son opcionales y se pintan en la hoja. Las filas de `detalles()` se muestran escapadas. Para algo más elaborado, el plugin puede usar su propia plantilla que extienda `OkoPermisosHoja.html.twig` y rellene el bloque `okopermisos_hoja_extra`.
+- **`descripcion()`** y **`detalles()`** son opcionales y se pintan en la hoja. Las filas de `detalles()` se muestran escapadas.
 
 Las claves van al `Translation/es_ES.json` del plugin: `permiso-reabrir-parte` y, si las hay, la de la descripción y la de la familia.
 
