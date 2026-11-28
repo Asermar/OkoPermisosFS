@@ -1,0 +1,15 @@
+{
+    "User": {},
+    "Dev": {
+        "registrar-un-permiso-especial.md": {
+            "title": "Registrar un permiso especial desde un plugin",
+            "title_short": "Registrar un permiso especial",
+            "permalink": "registrar-un-permiso-especial",
+            "ordernum": 10,
+            "icon": "fa-solid fa-code",
+            "color": "info",
+            "keywords": "permisos,permiso especial,PermisoEspecial,exigir,puede,dependencia opcional",
+            "visibility": true
+        }
+    }
+}
