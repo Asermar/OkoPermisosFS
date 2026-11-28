@@ -1,5 +1,18 @@
 {
-    "User": {},
+    "User": {
+        "conceder-un-permiso-especial.md": {
+            "title": "Cómo conceder un permiso especial y ver quién lo tiene",
+            "title_short": "Conceder un permiso especial",
+            "permalink": "conceder-un-permiso-especial",
+            "ordernum": 10,
+            "imageurl": "Doc/Assets/conceder-un-permiso-especial/02-reglas-del-rol.png",
+            "icon": "fa-solid fa-star",
+            "color": "primary",
+            "keywords": "permisos,permiso especial,roles,reglas,conceder,quién tiene acceso",
+            "controllers": "AdminPermisos",
+            "visibility": true
+        }
+    },
     "Dev": {
         "registrar-un-permiso-especial.md": {
             "title": "Registrar un permiso especial desde un plugin",
