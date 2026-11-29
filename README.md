@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="#changelog"><img alt="Versión" src="https://img.shields.io/badge/Versi%C3%B3n-1.07-blue?style=for-the-badge"/></a>
+  <a href="#changelog"><img alt="Versión" src="https://img.shields.io/badge/Versi%C3%B3n-1.08-blue?style=for-the-badge"/></a>
   <img src="https://img.shields.io/badge/FacturaScripts-≥%20v2026-1f4e79?style=for-the-badge" alt="FacturaScripts"/>
   <img src="https://img.shields.io/badge/PHP-≥%208.1-777bb4?style=for-the-badge" alt="PHP"/>
   <a href="#licencia"><img src="https://img.shields.io/badge/licencia-LGPL--3.0--or--later-green?style=for-the-badge" alt="licencia"/></a>
@@ -340,6 +340,27 @@ Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quita
   convierte el plugin dueño con una migración propia.
 
 ## Changelog
+
+### v1.08
+- **La Vista del menú ya no dice que un acceso sin «Permitir modificar» deja ver la hoja del permiso**:
+  lo marca como **acceso sin efecto**, que no da el permiso. Medido con sesiones reales: ese usuario
+  recibe un 403 en la hoja, que se abre con acceso a **Administrador → Permisos**. El campo `solo_hoja`
+  de `MenuDelUsuario::especiales()` pasa a `acceso_sin_efecto` por lo mismo; el cálculo no cambia.
+- **La ayuda de «Permisos especiales» y el aviso de permiso denegado nombran la casilla como la ficha
+  del rol**, «Permitir modificar» —sale de `Tools::trans('allow-update')`, así que sigue a la traducción
+  de la instalación—, y la ayuda dice además que la hoja se abre con acceso a **Administrador → Permisos**.
+- **La documentación ya no promete al plugin dueño de un permiso una plantilla propia para su hoja**:
+  `run()` pinta siempre `OkoPermisosHoja.html.twig` y `Response::view()` la envía en el acto, así que en
+  la v1.07 no había forma de elegir otra. Lo corrigen el README, el docblock de `detalles()` y la
+  cabecera de la plantilla. `detalles()` sigue siendo la vía para añadir filas a la hoja.
+- **«Nº de roles», «Usuarios del rol» y «Lo perderían» salen sin decimales.** Son recuentos, y
+  `WidgetNumber` sin el atributo `decimal` toma los de la instalación (`FS_NF0`), así que se pintaban
+  «1,00».
+- **Dos guías para la forja** (carpeta `Doc`): cómo registra un plugin su propio permiso especial (Dev) y
+  cómo se concede y se ve quién lo tiene (User), con capturas. No cambian el plugin ni viajan en el zip;
+  se publican aparte en la forja.
+
+  **Al actualizar**: no hay migración ni dependencia nueva, y los permisos concedidos no se tocan.
 
 ### v1.07
 - **OkoPermisos funciona también con PostgreSQL.** El SQL de las vistas vale en MySQL/MariaDB y en
