@@ -50,7 +50,7 @@
             <widget type="checkbox" fieldname="en_el_menu"/>
         </column>
         <column name="okopermisos-cuantos-roles" display="center" order="210">
-            <widget type="number" fieldname="cuantos_roles"/>
+            <widget type="number" fieldname="cuantos_roles" decimal="0"/>
         </column>
         <column name="okopermisos-roles" display="left" order="220">
             <widget type="text" fieldname="roles"/>

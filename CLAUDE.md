@@ -73,7 +73,8 @@ el punto a controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`.
   también al abrir la hoja, a propósito. **La familia no entra en el contrato `hueco`**: es del permiso
   y sale de `hueco.pagina`.
 - **La hoja** es el propio controlador (`Template\Controller` + `OkoPermisosHoja.html.twig`). El dueño
-  añade filas con `detalles()` o una plantilla que extienda ésta y rellene `okopermisos_hoja_extra`.
+  añade filas con `detalles()`. El bloque `okopermisos_hoja_extra` no lo puede rellenar: `run()` pinta
+  siempre `OkoPermisosHoja.html.twig`, así que una plantilla que la extienda no se usaría.
 - **La hoja se abre con acceso a `AdminPermisos`, no con el permiso.** La página ES la que da el
   permiso, así que su acceso propio no puede decidir quién la ve: un titular sin más accesos la abría
   por URL. `PermisoEspecial` pone `$requiresAuth = false` —el `run()` del core autentica igual, pero no
@@ -123,7 +124,8 @@ el punto a controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`.
   del deploy, y con OkoPermisos recién actualizado la de `Dinamic` todavía no existe. Y declara `require = '…,OkoPermisos'`.
 - **Vista del menú**: las páginas de permiso no están en el menú real, así que
   `MenuDelUsuario::especiales()` arma un nodo aparte, evaluado **por roles** (un admin, sin el flag),
-  con «sólo ve la hoja» para el acceso sin `update`.
+  con «acceso sin efecto: no tiene el permiso» para el acceso sin `update`: ese acceso no da el permiso
+  ni abre la hoja, que se abre con `AdminPermisos`.
 - **Lo que había antes y ya no**: registro en memoria desde `Init` (`PermisosEspeciales::registrar`), el
   ajuste `okopermisos` con un rol por permiso y la pestaña que lo guardaba. Convertir ese ajuste en
   concesiones es cosa del plugin dueño —es quien sabe qué página corresponde a cada código viejo—, con

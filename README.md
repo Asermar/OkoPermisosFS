@@ -82,8 +82,8 @@ menú, usuarios y roles.
 ### Permisos especiales
 - Para lo que un permiso por página no puede expresar —«desbloquear un servicio cerrado»—: **un permiso
   especial es una página de FacturaScripts** que no sale en el menú. Se concede como cualquier otra, en
-  la **ficha del rol**: acceso a su página con «modificar». Con el acceso sin «modificar» sólo se ve su
-  hoja. El administrador lo tiene siempre.
+  la **ficha del rol**: acceso a su página con «Permitir modificar». Sin «Permitir modificar» el acceso no
+  da el permiso. El administrador lo tiene siempre.
 - Cada plugin declara los suyos con un controlador que hereda de `Lib/PermisoEspecial`; aparecen y
   desaparecen con el plugin. El plugin de origen **se deriva** de la clase, no se guarda.
 - La página del permiso es su **hoja**: qué permite, de qué plugin viene, quién lo tiene y por qué rol,
@@ -158,8 +158,9 @@ menú, usuarios y roles.
      familia y sale un aviso, en el despliegue y al abrir su hoja, que dice qué clave hay que acortar.
 4. **El despliegue da de alta la página** (Reconstruir, o al activar o actualizar el plugin), fuera de todo
    menú y bajo el de permisos especiales. Desactivar el plugin la retira.
-5. Se concede en la **ficha del rol**, pestaña de reglas: acceso a la página **con «modificar»**. Con sólo el
-   acceso se ve la hoja del permiso, en lectura, pero no se tiene.
+5. Se concede en la **ficha del rol**, pestaña de reglas: acceso a la página **con «Permitir modificar»**.
+   Sin esa casilla el acceso no da el permiso. La hoja del permiso no depende de él: se abre con acceso a
+   **Administrador → Permisos**.
 
 ### Nombrar el permiso
 
@@ -291,9 +292,8 @@ Los huecos son **por permiso**, así que sale una vez por línea. Dos plugins qu
 salen los dos, en el orden del core: un tercer trozo numérico en el nombre lo cambia
 (`OkoPermisosHoja_titular_20.html.twig`; sin él vale 10).
 
-**El plugin dueño de un permiso tiene además su propia vía**: `detalles()` o el bloque
-`okopermisos_hoja_extra` (ver «Permisos especiales en un plugin»). Los huecos son para los demás
-plugins.
+**El plugin dueño de un permiso tiene además su propia vía**: `detalles()` (ver «Permisos especiales en
+un plugin»). Los huecos son para los demás plugins.
 
 Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quitar»— son vistas XML del core y
 **no tienen huecos**.
@@ -413,7 +413,7 @@ Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quita
   que llama. FacturaScripts no comprueba la versión mínima de una dependencia, así que nada lo avisa
   antes de instalar: hay que **desactivar los plugins que usen la API vieja ANTES de actualizar**.
 - **Un permiso especial es una página de FacturaScripts.** El plugin lo declara con un controlador que
-  hereda de `Lib/PermisoEspecial`, se concede en la **ficha del rol** con «modificar», y se comprueba
+  hereda de `Lib/PermisoEspecial`, se concede en la **ficha del rol** con «Permitir modificar», y se comprueba
   con `PermisoEspecial::exigir()`, `puede()` o `motivo()`. El cambio de fondo es dejar de tener
   mecanismo propio: como es una página, el core ya sabe concederla, comprobarla y ocultarla, y todas
   las vistas la enseñan sin código especial.
