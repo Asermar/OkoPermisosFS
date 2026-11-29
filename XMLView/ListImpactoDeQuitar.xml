@@ -19,10 +19,10 @@
             <widget type="checkbox" fieldname="en_el_menu"/>
         </column>
         <column name="okopermisos-usuarios-del-rol" display="center" order="130">
-            <widget type="number" fieldname="usuarios_del_rol"/>
+            <widget type="number" fieldname="usuarios_del_rol" decimal="0"/>
         </column>
         <column name="okopermisos-lo-perderian" display="center" order="140">
-            <widget type="number" fieldname="lo_perderian"/>
+            <widget type="number" fieldname="lo_perderian" decimal="0"/>
         </column>
         <column name="okopermisos-quienes" display="left" order="150">
             <widget type="text" fieldname="quienes"/>

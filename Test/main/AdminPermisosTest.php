@@ -27,6 +27,7 @@ use FacturaScripts\Core\Base\MiniLog;
 use FacturaScripts\Core\Lib\ExtendedController\HtmlView;
 use FacturaScripts\Core\Lib\ExtendedController\ListView;
 use FacturaScripts\Core\Lib\MultiRequestProtection;
+use FacturaScripts\Core\Lib\Widget\WidgetNumber;
 use FacturaScripts\Core\Response;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Controller\AdminPermisos;
@@ -316,6 +317,34 @@ final class AdminPermisosTest extends TestCase
         foreach (array_keys(self::ENTRADAS) as $vista) {
             $this->assertFalse($controlador->views[$vista]->settings['btnNew'], $vista . ' ofrece «nuevo»');
             $this->assertFalse($controlador->views[$vista]->settings['btnDelete'], $vista . ' ofrece «borrar»');
+        }
+    }
+
+    /**
+     * @description
+     * **Los recuentos salen sin decimales.** «Nº de roles», «Usuarios del rol» y «Lo perderían» cuentan
+     * cosas, y `WidgetNumber` sin `decimal` toma los del formato de la instalación: «1,00». El control
+     * positivo es que cada vista tenga justo los campos numéricos esperados.
+     */
+    public function testLosRecuentosNoLlevanDecimales(): void
+    {
+        $controlador = $this->ejecutar($this->nuevoUsuario('okopanel23', true), []);
+        $esperados = [
+            'ListPermisoEfectivo' => ['cuantos_roles'],
+            'ListImpactoDeQuitar' => ['lo_perderian', 'usuarios_del_rol'],
+        ];
+
+        foreach ($esperados as $vista => $campos) {
+            $numericos = [];
+            foreach ($controlador->views[$vista]->getColumns() as $columna) {
+                if ($columna->widget instanceof WidgetNumber) {
+                    $numericos[] = $columna->widget->fieldname;
+                    $this->assertSame(0, $columna->widget->decimal,
+                        $vista . '.' . $columna->widget->fieldname . ' es un recuento: sin decimales');
+                }
+            }
+            sort($numericos);
+            $this->assertSame($campos, $numericos, 'control positivo: los campos numéricos de ' . $vista);
         }
     }
 
