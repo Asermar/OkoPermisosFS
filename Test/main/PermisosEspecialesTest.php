@@ -23,11 +23,14 @@ namespace FacturaScripts\Test\Plugins;
 
 use FacturaScripts\Core\Base\DataBase;
 use FacturaScripts\Core\Cache;
+use FacturaScripts\Core\Html;
 use FacturaScripts\Core\KernelException;
 use FacturaScripts\Core\Lib\MenuManager;
+use FacturaScripts\Core\Request;
 use FacturaScripts\Core\Session;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
+use FacturaScripts\Dinamic\Controller\AdminPermisos;
 use FacturaScripts\Dinamic\Model\Join\ImpactoDeQuitar;
 use FacturaScripts\Dinamic\Model\Join\PermisoEfectivo;
 use FacturaScripts\Dinamic\Model\Page;
@@ -40,6 +43,8 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\PermisoEspecial;
 use FacturaScripts\Test\Plugins as Prueba;
 use FacturaScripts\Test\Traits\LogErrorsTrait;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use ReflectionObject;
 
 /**
  * Un permiso de prueba. El nombre de la clase ES el de la página, y lleva `OkoPermisosPrueba` para que el
@@ -86,7 +91,7 @@ final class PermisosEspecialesTest extends TestCase
 
     /**
      * @description
-     * **Con el acceso y `allowupdate` se tiene; con el acceso SIN él, no** —se ve la hoja en lectura—; sin
+     * **Con el acceso y `allowupdate` se tiene; con el acceso SIN él, no**; sin
      * rol, tampoco. El control positivo va primero.
      */
     public function testElPermisoEsTenerUpdateEnSuPagina(): void
@@ -97,7 +102,7 @@ final class PermisosEspecialesTest extends TestCase
         $this->assertTrue($conUpdate->can(self::PAGINA, 'access'));
 
         $soloAcceso = $this->conPermiso('okoesp2', 'okoesprolB', false);
-        $this->assertTrue($soloAcceso->can(self::PAGINA, 'access'), 'con el acceso ve la hoja');
+        $this->assertTrue($soloAcceso->can(self::PAGINA, 'access'), 'control positivo: tiene el acceso');
         $this->assertFalse(PermisoEspecial::puede(PermisoOkoPermisosPrueba::class, $soloAcceso),
             'sin allowupdate no tiene el permiso');
 
@@ -106,7 +111,10 @@ final class PermisosEspecialesTest extends TestCase
         $this->assertSame(Tools::trans('okopermisos-especial-denegado', [
             '%permiso%' => Tools::trans('okopermisos-especial-permiso'),
             '%pagina%' => self::PAGINA,
+            '%modificar%' => Tools::trans('allow-update'),
         ]), $motivo, 'la negativa nombra el permiso y la página que lo concede');
+        $this->assertStringContainsString('«' . Tools::trans('allow-update') . '»', $motivo,
+            'nombra la casilla como la pinta la ficha del rol');
     }
 
     /**
@@ -381,7 +389,8 @@ final class PermisosEspecialesTest extends TestCase
     /**
      * @description
      * **La Vista del menú arma el nodo aparte**, evaluado por roles —un admin sin el flag no lo tendría—,
-     * y distingue a quien sólo ve la hoja.
+     * y marca el acceso sin `update` como lo que es: un acceso que no da el permiso. No dice «sólo ve la
+     * hoja», que era falso: la hoja se abre con acceso a `AdminPermisos`, no con el de su página.
      */
     public function testLaVistaDelMenuLoPintaAparte(): void
     {
@@ -394,11 +403,17 @@ final class PermisosEspecialesTest extends TestCase
 
         $hoja = $this->especialDe('okoesp13');
         $this->assertFalse($hoja['tiene']);
-        $this->assertTrue($hoja['solo_hoja']);
+        $this->assertTrue($hoja['acceso_sin_efecto'], 'tiene el acceso y no le da el permiso');
+        $this->assertFalse($tiene['acceso_sin_efecto'], 'a quien lo tiene no se le marca');
+
+        $html = $this->pintarVistaDelMenu('okoesp13');
+        $this->assertStringContainsString(Tools::trans('okopermisos-especial-acceso-sin-efecto'), $html,
+            'la Vista del menú lo pinta');
+        $this->assertStringNotContainsString('sólo ve la hoja', $html);
 
         $nada = $this->especialDe($this->nuevoUsuario('okoesp14', true)->nick);
         $this->assertFalse($nada['tiene'], 'un admin se evalúa sin el flag');
-        $this->assertFalse($nada['solo_hoja']);
+        $this->assertFalse($nada['acceso_sin_efecto'], 'sin ninguna fila no hay acceso que marcar');
     }
 
     /** Un usuario con un rol que da acceso a la página del permiso, con o sin `update`. */
@@ -442,6 +457,36 @@ final class PermisosEspecialesTest extends TestCase
         }
 
         return $hoja;
+    }
+
+    /**
+     * @description
+     * **La ayuda del índice dice lo que hace la hoja**: la casilla con el nombre que le da la ficha del
+     * rol, que sin ella no se tiene el permiso, y que la hoja se abre con acceso al panel.
+     */
+    public function testLaAyudaDelIndiceNombraLaCasillaYElPanel(): void
+    {
+        $html = Html::render('OkoPermisosIndice.html.twig', ['fsc' => new AdminPermisos('AdminPermisos')]);
+
+        $this->assertStringContainsString('«' . Tools::trans('allow-update') . '»', $html);
+        $this->assertStringContainsString(Tools::trans('admin') . ' → ' . Tools::trans('okopermisos-permisos'), $html);
+        $this->assertStringNotContainsString('%modificar%', $html, 'todos los marcadores se sustituyen');
+        $this->assertStringNotContainsString('%panel%', $html, 'todos los marcadores se sustituyen');
+        $this->assertStringNotContainsString('sólo se ve su hoja', $html);
+    }
+
+    /** El HTML de la Vista del menú para `$nick`, como la deja `loadData()`. */
+    private function pintarVistaDelMenu(string $nick): string
+    {
+        $controlador = new AdminPermisos('AdminPermisos');
+        $propiedad = (new ReflectionObject($controlador))->getProperty('request');
+        $propiedad->setAccessible(true);
+        $propiedad->setValue($controlador, new Request(['query' => ['nick' => $nick]]));
+
+        $cargar = new ReflectionMethod($controlador, 'cargarVistaDelMenu');
+        $cargar->setAccessible(true);
+        $cargar->invoke($controlador);
+        return Html::render('OkoPermisosVistaDelMenu.html.twig', ['fsc' => $controlador]);
     }
 
     private function especialDe(string $nick): array

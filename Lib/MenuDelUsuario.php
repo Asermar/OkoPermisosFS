@@ -132,13 +132,14 @@ class MenuDelUsuario
      * **El nodo «Permisos especiales»**: cada permiso instalado, con su estado para este usuario.
      *
      * Las páginas de permiso no están en el menú real —`showonmenu = 0`—, así que no salen en el árbol y
-     * el nodo se arma aparte. Tener el permiso es tener `update` en su página; con sólo el acceso se ve
-     * su hoja, en lectura, y se dice.
+     * el nodo se arma aparte. Tener el permiso es tener `update` en su página. Un acceso sin `update` no
+     * da el permiso —ni abre la hoja, que se abre con acceso a `AdminPermisos`—, así que es una fila del
+     * rol que no le da nada a nadie, y se marca como tal (`acceso_sin_efecto`) para la poda.
      *
      * Para un admin se evalúa **sin el flag**, igual que el resto del árbol: con él lo tendría siempre y
      * la vista no diría nada. Por eso sale de los roles —`accesosDe()`— y no de `User::can()`.
      *
-     * @return array<int, array{pagina: string, titulo: string, plugin: string, tiene: bool, solo_hoja: bool, roles: string}>
+     * @return array<int, array{pagina: string, titulo: string, plugin: string, tiene: bool, acceso_sin_efecto: bool, roles: string}>
      */
     public static function especiales(string $nick): array
     {
@@ -149,7 +150,7 @@ class MenuDelUsuario
             $tiene = null !== $acceso && 1 === (int)$acceso['puede_escribir'];
             $especiales[] = $permiso + [
                 'tiene' => $tiene,
-                'solo_hoja' => null !== $acceso && false === $tiene,
+                'acceso_sin_efecto' => null !== $acceso && false === $tiene,
                 'roles' => null === $acceso ? '' : (string)$acceso['roles'],
             ];
         }

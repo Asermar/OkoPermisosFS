@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="#changelog"><img alt="Versión" src="https://img.shields.io/badge/Versi%C3%B3n-1.07-blue?style=for-the-badge"/></a>
+  <a href="#changelog"><img alt="Versión" src="https://img.shields.io/badge/Versi%C3%B3n-1.08-blue?style=for-the-badge"/></a>
   <img src="https://img.shields.io/badge/FacturaScripts-≥%20v2026-1f4e79?style=for-the-badge" alt="FacturaScripts"/>
   <img src="https://img.shields.io/badge/PHP-≥%208.1-777bb4?style=for-the-badge" alt="PHP"/>
   <a href="#licencia"><img src="https://img.shields.io/badge/licencia-LGPL--3.0--or--later-green?style=for-the-badge" alt="licencia"/></a>
@@ -82,8 +82,8 @@ menú, usuarios y roles.
 ### Permisos especiales
 - Para lo que un permiso por página no puede expresar —«desbloquear un servicio cerrado»—: **un permiso
   especial es una página de FacturaScripts** que no sale en el menú. Se concede como cualquier otra, en
-  la **ficha del rol**: acceso a su página con «modificar». Con el acceso sin «modificar» sólo se ve su
-  hoja. El administrador lo tiene siempre.
+  la **ficha del rol**: acceso a su página con «Permitir modificar». Sin «Permitir modificar» el acceso no
+  da el permiso. El administrador lo tiene siempre.
 - Cada plugin declara los suyos con un controlador que hereda de `Lib/PermisoEspecial`; aparecen y
   desaparecen con el plugin. El plugin de origen **se deriva** de la clase, no se guarda.
 - La página del permiso es su **hoja**: qué permite, de qué plugin viene, quién lo tiene y por qué rol,
@@ -158,8 +158,9 @@ menú, usuarios y roles.
      familia y sale un aviso, en el despliegue y al abrir su hoja, que dice qué clave hay que acortar.
 4. **El despliegue da de alta la página** (Reconstruir, o al activar o actualizar el plugin), fuera de todo
    menú y bajo el de permisos especiales. Desactivar el plugin la retira.
-5. Se concede en la **ficha del rol**, pestaña de reglas: acceso a la página **con «modificar»**. Con sólo el
-   acceso se ve la hoja del permiso, en lectura, pero no se tiene.
+5. Se concede en la **ficha del rol**, pestaña de reglas: acceso a la página **con «Permitir modificar»**.
+   Sin esa casilla el acceso no da el permiso. La hoja del permiso no depende de él: se abre con acceso a
+   **Administrador → Permisos**.
 
 ### Nombrar el permiso
 
@@ -291,9 +292,8 @@ Los huecos son **por permiso**, así que sale una vez por línea. Dos plugins qu
 salen los dos, en el orden del core: un tercer trozo numérico en el nombre lo cambia
 (`OkoPermisosHoja_titular_20.html.twig`; sin él vale 10).
 
-**El plugin dueño de un permiso tiene además su propia vía**: `detalles()` o el bloque
-`okopermisos_hoja_extra` (ver «Permisos especiales en un plugin»). Los huecos son para los demás
-plugins.
+**El plugin dueño de un permiso tiene además su propia vía**: `detalles()` (ver «Permisos especiales en
+un plugin»). Los huecos son para los demás plugins.
 
 Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quitar»— son vistas XML del core y
 **no tienen huecos**.
@@ -340,6 +340,27 @@ Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quita
   convierte el plugin dueño con una migración propia.
 
 ## Changelog
+
+### v1.08
+- **La Vista del menú ya no dice que un acceso sin «Permitir modificar» deja ver la hoja del permiso**:
+  lo marca como **acceso sin efecto**, que no da el permiso. Medido con sesiones reales: ese usuario
+  recibe un 403 en la hoja, que se abre con acceso a **Administrador → Permisos**. El campo `solo_hoja`
+  de `MenuDelUsuario::especiales()` pasa a `acceso_sin_efecto` por lo mismo; el cálculo no cambia.
+- **La ayuda de «Permisos especiales» y el aviso de permiso denegado nombran la casilla como la ficha
+  del rol**, «Permitir modificar» —sale de `Tools::trans('allow-update')`, así que sigue a la traducción
+  de la instalación—, y la ayuda dice además que la hoja se abre con acceso a **Administrador → Permisos**.
+- **La documentación ya no promete al plugin dueño de un permiso una plantilla propia para su hoja**:
+  `run()` pinta siempre `OkoPermisosHoja.html.twig` y `Response::view()` la envía en el acto, así que en
+  la v1.07 no había forma de elegir otra. Lo corrigen el README, el docblock de `detalles()` y la
+  cabecera de la plantilla. `detalles()` sigue siendo la vía para añadir filas a la hoja.
+- **«Nº de roles», «Usuarios del rol» y «Lo perderían» salen sin decimales.** Son recuentos, y
+  `WidgetNumber` sin el atributo `decimal` toma los de la instalación (`FS_NF0`), así que se pintaban
+  «1,00».
+- **Dos guías para la forja** (carpeta `Doc`): cómo registra un plugin su propio permiso especial (Dev) y
+  cómo se concede y se ve quién lo tiene (User), con capturas. No cambian el plugin ni viajan en el zip;
+  se publican aparte en la forja.
+
+  **Al actualizar**: no hay migración ni dependencia nueva, y los permisos concedidos no se tocan.
 
 ### v1.07
 - **OkoPermisos funciona también con PostgreSQL.** El SQL de las vistas vale en MySQL/MariaDB y en
@@ -413,7 +434,7 @@ Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quita
   que llama. FacturaScripts no comprueba la versión mínima de una dependencia, así que nada lo avisa
   antes de instalar: hay que **desactivar los plugins que usen la API vieja ANTES de actualizar**.
 - **Un permiso especial es una página de FacturaScripts.** El plugin lo declara con un controlador que
-  hereda de `Lib/PermisoEspecial`, se concede en la **ficha del rol** con «modificar», y se comprueba
+  hereda de `Lib/PermisoEspecial`, se concede en la **ficha del rol** con «Permitir modificar», y se comprueba
   con `PermisoEspecial::exigir()`, `puede()` o `motivo()`. El cambio de fondo es dejar de tener
   mecanismo propio: como es una página, el core ya sabe concederla, comprobarla y ocultarla, y todas
   las vistas la enseñan sin código especial.

@@ -38,7 +38,8 @@ use FacturaScripts\Plugins\OkoPermisos\Model\Join\PermisoEfectivo;
  * —`showonmenu`—, así que un privilegio sobre una operación concreta («desbloquear un servicio cerrado»)
  * se declara como un controlador que hereda de esta clase, y ya está:
  *
- * - **Tener el permiso es tener `update` en esa página.** Con sólo el acceso se ve la hoja, en lectura.
+ * - **Tener el permiso es tener `update` en esa página.** El acceso sin `update` no da nada: ni el
+ *   permiso ni la hoja, que se abre con acceso a `AdminPermisos`.
  * - **La página no sale en el menú de nadie** (`showonmenu = false`), y va bajo el menú `MENU`, que es
  *   lo que la distingue de las demás. La pestaña «Permisos especiales» de `AdminPermisos` las lista.
  * - **La página es la HOJA del permiso**: qué es, de qué plugin viene, quién lo tiene y por qué rol, y
@@ -101,9 +102,9 @@ abstract class PermisoEspecial extends Controller
     }
 
     /**
-     * El hueco del plugin dueño en la hoja: filas «etiqueta → valor» que se pintan escapadas. Para algo
-     * más elaborado, el dueño puede fijar su propia plantilla que extienda `OkoPermisosHoja` y rellene el
-     * bloque `okopermisos_hoja_extra`.
+     * El hueco del plugin dueño en la hoja: filas «etiqueta → valor» que se pintan escapadas. Es la única
+     * vía para añadir algo desde la clase del permiso: `run()` pinta siempre `OkoPermisosHoja.html.twig`,
+     * así que una plantilla propia del dueño no se usaría.
      *
      * @return array<int, array{etiqueta: string, valor: string}>
      */
@@ -208,7 +209,11 @@ abstract class PermisoEspecial extends Controller
             return '';
         }
 
-        return Tools::trans('okopermisos-especial-denegado', ['%permiso%' => $titulo, '%pagina%' => $pagina]);
+        return Tools::trans('okopermisos-especial-denegado', [
+            '%permiso%' => $titulo,
+            '%pagina%' => $pagina,
+            '%modificar%' => Tools::trans('allow-update'),
+        ]);
     }
 
     /** El nombre de página de una clase de permiso: el corto, sea la de `Dinamic` o la del plugin. */
