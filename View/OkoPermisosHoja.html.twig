@@ -4,8 +4,8 @@
     Qué es, de qué plugin viene, quién lo tiene y cómo se concede. Sólo llega aquí quien tiene acceso a
     `AdminPermisos` (lo exige `PermisoEspecial::run()`), así que no se oculta nada.
 
-    El plugin dueño añade lo suyo con `detalles()` o, si necesita más, con una plantilla propia que
-    extienda ésta y rellene el bloque `okopermisos_hoja_extra`.
+    El plugin dueño añade lo suyo con `detalles()`. El bloque `okopermisos_hoja_extra` sólo lo rellenaría
+    una plantilla que extienda ésta, y `PermisoEspecial::run()` pinta siempre ésta: hoy no hay forma de usarlo.
 
     Un plugin que NO es el dueño no puede usar ese bloque —exigiría extender la plantilla—, y para él están
     los puntos de extensión `OkoPermisosHoja_permiso` (uno por hoja) y `OkoPermisosHoja_titular` (uno por

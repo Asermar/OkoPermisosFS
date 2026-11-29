@@ -188,8 +188,8 @@
 {% endmacro %}
 
 {#
-    Un permiso especial: verde si lo tiene —`update` en su página—; si no, atenuado, y si sólo ve la hoja,
-    se dice. El enlace lleva a su hoja.
+    Un permiso especial: verde si lo tiene —`update` en su página—; si no, atenuado, y si tiene el acceso
+    sin `update`, se dice que ese acceso no le da nada. El enlace lleva a su hoja.
 #}
 {% macro especial(esp, nick, huecos) %}
     <div class="dropdown-item small {{ esp.tiene ? '' : 'py-0' }}" style="white-space: normal;">
@@ -198,8 +198,8 @@
             <small class="text-muted ms-1">{{ esp.roles }}</small>
         {% else %}
             <span class="opacity-50"><i class="fa-regular fa-star fa-fw"></i>{{ esp.titulo }}</span>
-            {% if esp.solo_hoja %}
-                <span class="badge bg-light text-dark border">{{ trans('okopermisos-especial-solo-hoja') }}</span>
+            {% if esp.acceso_sin_efecto %}
+                <span class="badge bg-light text-dark border">{{ trans('okopermisos-especial-acceso-sin-efecto') }}</span>
                 <small class="text-muted ms-1">{{ esp.roles }}</small>
             {% endif %}
         {% endif %}

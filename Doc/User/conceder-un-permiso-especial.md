@@ -58,7 +58,7 @@ La columna **Se lo conceden** dice por qué roles le llega a cada uno. Si quitas
 
 ## ⚠️ Si a un usuario se le niega una operación
 
-Cuando falta el permiso, el programa muestra un aviso como «Falta el permiso especial «Reabrir un parte cerrado». Lo concede un administrador en la ficha del rol: acceso a la página PermisoReabrirParte con «modificar».». Concédelo como se explica arriba.
+Cuando falta el permiso, el programa muestra un aviso como «Falta el permiso especial «Reabrir un parte cerrado». Lo concede un administrador en la ficha del rol: acceso a la página PermisoReabrirParte con «Permitir modificar».». Concédelo como se explica arriba.
 
 Si el aviso dice que el permiso **no está instalado**, la operación se niega a todos, también a los administradores. Comprueba que el plugin que lo declara esté activo.
 
