@@ -43,7 +43,7 @@ use FacturaScripts\Dinamic\Model\User;
  *   abra un usuario con sesión, para poder corregirlo desde ahí (`avisarEnElGestor()`); y en el canal
  *   `okopermisos-obsoleto` del registro, una vez al día por plugin.
  *
- * @deprecated se retira tres versiones después de la que la reintroduce. Usa `PermisoEspecial`.
+ * @deprecated se retira en la 1.10 (ver «Obsoleto» en el README). Usa `PermisoEspecial`.
  */
 class PermisosEspeciales
 {

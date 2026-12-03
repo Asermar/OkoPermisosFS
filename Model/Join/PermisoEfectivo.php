@@ -49,11 +49,12 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\NombreDePagina;
  * **antes** de agrupar daría los usuarios que tienen *algún* rol sin escritura, aunque otro se la
  * conceda. Con la derivada se filtra el valor ya agregado, que es el permiso de verdad.
  *
- * ## El efectivo de cada flag es el MÁS PERMISIVO
+ * ## El efectivo de cada flag es el MÁS PERMISIVO, salvo «sólo lo suyo»
  *
  * De ahí los `MAX()` sobre `allowupdate`, `allowdelete`, `allowexport` e `allowimport`: un rol
- * restrictivo **no restringe** si otro concede. Y `onlyownerdata` va con `MIN()` porque es al revés
- * —restringe— y basta un rol sin la restricción para que deje de aplicarse.
+ * restrictivo **no restringe** si otro concede. Y `onlyownerdata` también va con `MAX()`, pero porque
+ * es al revés —restringe— y el core la suma con un OR (`ControllerPermissions::applyAccessRules`): basta
+ * un rol con la restricción para que el usuario sólo vea lo suyo, aunque otro rol no la tenga.
  *
  * **Ojo con exportar e importar**: `RoleAccess::clear()` los pone a `true` por omisión, así que un
  * acceso creado sin tocarlos permite sacar los datos aunque no permita modificarlos, y es fácil que
@@ -216,8 +217,8 @@ class PermisoEfectivo extends JoinModel
             . '   MAX(CASE WHEN ra.allowdelete = TRUE THEN 1 ELSE 0 END) AS puede_borrar,'
             . '   MAX(CASE WHEN ra.allowexport = TRUE THEN 1 ELSE 0 END) AS puede_exportar,'
             . '   MAX(CASE WHEN ra.allowimport = TRUE THEN 1 ELSE 0 END) AS puede_importar,'
-            // ésta restringe, así que basta un rol sin ella para que no aplique
-            . '   MIN(CASE WHEN ra.onlyownerdata = TRUE THEN 1 ELSE 0 END) AS solo_lo_suyo'
+            // ésta restringe, y el core la combina con OR: basta un rol con ella para que aplique
+            . '   MAX(CASE WHEN ra.onlyownerdata = TRUE THEN 1 ELSE 0 END) AS solo_lo_suyo'
             . '   FROM roles_users ru'
             . '   JOIN roles_access ra ON ra.codrole = ru.codrole'
             . '   GROUP BY ru.nick, ra.pagename) a ON a.nick = u.nick AND a.pagename = pg.name'
