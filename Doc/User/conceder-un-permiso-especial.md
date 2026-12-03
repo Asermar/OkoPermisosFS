@@ -72,7 +72,7 @@ Para **quitarlo**, desmarca **Permitir modificar** (o las dos casillas) y guarda
 
 La hoja se abre desde **Permisos especiales** y enseña qué permite, de qué plugin viene, su familia y su página, y además:
 
-- cómo se concede, con los mismos nombres que la pestaña **Reglas** (1);
+- cómo se concede (1), con los nombres de la pestaña **Reglas** salvo en el menú: la hoja dice «Permisos especiales» y **Reglas** lo escribe sin espacios, **Menú Permisosespeciales**;
 - **Quién lo tiene, y por qué rol** (2): cada usuario con el rol que se lo da. Los administradores salen con la etiqueta **Administrador**.
 
 ![Hoja del permiso Reabrir un parte cerrado, con el recuadro de cómo se concede y la lista de quién lo tiene marcados](../Assets/conceder-un-permiso-especial/03-hoja-del-permiso.png)
@@ -84,7 +84,7 @@ La hoja la abre quien tiene acceso a **Administrador → Permisos**, no quien ti
 **Permisos efectivos** muestra una fila por usuario y página, también para los permisos especiales.
 
 1. En **Administrador → Permisos**, entrada **Permisos efectivos**, escribe la página del permiso en el buscador (por ejemplo `PermisoReabrirParte`).
-2. Mira la columna **Puede escribir**: los usuarios con **Sí** tienen el permiso. La columna sale de sus roles, así que un administrador puede salir con **No** aunque lo tenga siempre: se reconoce por **(admin)** en la columna **Se lo conceden**.
+2. Mira la columna **Puede escribir**: los usuarios con **Si** tienen el permiso. La columna sale de sus roles, así que un administrador puede salir con **No** aunque lo tenga siempre: se reconoce por **(admin)** en la columna **Se lo conceden**.
 
 ![Permisos efectivos filtrados por la página de un permiso especial, con el buscador y la columna Puede escribir marcados](../Assets/conceder-un-permiso-especial/04-permisos-efectivos.png)
 
