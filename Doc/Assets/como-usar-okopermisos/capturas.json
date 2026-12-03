@@ -1,0 +1,215 @@
+{
+ "base_url": "http://localhost:8000/",
+ "login": true,
+ "output_dir": "Doc/Assets/como-usar-okopermisos",
+ "viewport": {
+  "width": 1280,
+  "height": 800,
+  "scale": 1
+ },
+ "hide": [
+  "p.text-muted.small"
+ ],
+ "captures": [
+  {
+   "name": "01-entradas-del-panel",
+   "url": "AdminPermisos",
+   "highlight": [
+    {
+     "target": "#ListPermisoEfectivo-tab",
+     "label": "1",
+     "padding": 1
+    },
+    {
+     "target": "#ListImpactoDeQuitar-tab",
+     "label": "2",
+     "padding": 1
+    },
+    {
+     "target": "#ListUser-admins-tab",
+     "label": "3",
+     "padding": 1
+    },
+    {
+     "target": "#PermisosEspeciales-tab",
+     "label": "4",
+     "padding": 1
+    },
+    {
+     "target": "#VistaDelMenu-tab",
+     "label": "5",
+     "padding": 1
+    },
+    {
+     "target": "#ListUser-tab",
+     "label": "6",
+     "padding": 1
+    },
+    {
+     "target": "#ListRole-tab",
+     "label": "7",
+     "padding": 1
+    }
+   ],
+   "clip": [
+    "nav.navbar",
+    "#ListRole-tab"
+   ],
+   "margin": 16,
+   "steps": [
+    {
+     "click": "text=Filtros"
+    },
+    {
+     "select": "select[name=\"filternick\"]",
+     "value": ""
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "name": "02-permisos-efectivos",
+   "url": "AdminPermisos?activetab=ListPermisoEfectivo",
+   "steps": [
+    {
+     "click": "text=Filtros"
+    },
+    {
+     "select": "select[name=\"filternick\"]",
+     "value": "luis2"
+    },
+    {
+     "wait": 1500
+    }
+   ],
+   "highlight": [
+    {
+     "target": "select[name=\"filternick\"]",
+     "label": "1"
+    },
+    {
+     "target": "text=Tiene acceso",
+     "label": "2"
+    },
+    {
+     "target": "text=Visible en el menú",
+     "label": "3"
+    },
+    {
+     "target": "text=Puede escribir",
+     "label": "4"
+    },
+    {
+     "target": "text=Se lo conceden",
+     "label": "5"
+    }
+   ],
+   "clip": [
+    "#ListPermisoEfectivo",
+    "table"
+   ],
+   "margin": 16
+  },
+  {
+   "name": "03-impacto-de-quitar",
+   "url": "AdminPermisos?activetab=ListImpactoDeQuitar",
+   "steps": [
+    {
+     "fill": "#ListImpactoDeQuitar input[name=\"query\"]",
+     "value": "jefatura"
+    },
+    {
+     "eval": "document.querySelector('#ListImpactoDeQuitar input[name=\"query\"]').form.submit()"
+    },
+    {
+     "wait": 1500
+    }
+   ],
+   "highlight": [
+    {
+     "target": "text=Usuarios del rol",
+     "label": "1"
+    },
+    {
+     "target": "text=Lo perderían",
+     "nth": 1,
+     "label": "2"
+    },
+    {
+     "target": "text=Quiénes",
+     "label": "3"
+    }
+   ],
+   "clip": [
+    "table"
+   ],
+   "margin": 4
+  },
+  {
+   "name": "04-vista-del-menu",
+   "url": "AdminPermisos?activetab=VistaDelMenu&nick=luis2",
+   "highlight": [
+    {
+     "target": "#VistaDelMenu select[name=\"nick\"]",
+     "label": "1"
+    },
+    {
+     "target": "#VistaDelMenu >> text=Ventas",
+     "label": "2"
+    },
+    {
+     "target": "#VistaDelMenu >> text=Permisos especiales",
+     "label": "3"
+    }
+   ],
+   "clip": [
+    "#VistaDelMenu"
+   ],
+   "margin": 8
+  },
+  {
+   "name": "05-menu-desplegado",
+   "url": "AdminPermisos?activetab=VistaDelMenu&nick=luis2",
+   "steps": [
+    {
+     "click": "#VistaDelMenu >> text=Ventas"
+    },
+    {
+     "wait": 800
+    }
+   ],
+   "hide": [
+    "#VistaDelMenu .dropdown-menu.mt-2"
+   ],
+   "highlight": [
+    {
+     "target": "#VistaDelMenu .col .dropdown-menu >> text=Clientes",
+     "label": "1"
+    },
+    {
+     "target": "#VistaDelMenu .col .dropdown-menu >> text=Pedidos",
+     "label": "2"
+    }
+   ],
+   "clip": [
+    "#VistaDelMenu nav",
+    "#VistaDelMenu .col .dropdown-menu .dropdown-item.disabled:last-child"
+   ],
+   "margin": 10
+  },
+  {
+   "name": "06-vista-del-menu-de-un-administrador",
+   "url": "AdminPermisos?activetab=VistaDelMenu&nick=jefe6",
+   "highlight": [
+    {
+     "target": ".alert-warning"
+    }
+   ],
+   "clip": [
+    "#VistaDelMenu .card"
+   ]
+  }
+ ]
+}

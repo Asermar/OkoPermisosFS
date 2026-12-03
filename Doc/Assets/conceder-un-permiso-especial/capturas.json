@@ -1,0 +1,109 @@
+{
+ "base_url": "http://localhost:8000/",
+ "login": true,
+ "output_dir": "Doc/Assets/conceder-un-permiso-especial",
+ "viewport": {
+  "width": 1280,
+  "height": 900,
+  "scale": 1
+ },
+ "captures": [
+  {
+   "name": "05-lista-de-roles",
+   "url": "ListUser?activetab=ListRole",
+   "highlight": [
+    {
+     "target": "text=Jefatura de taller"
+    }
+   ],
+   "clip": [
+    "nav.navbar",
+    "table"
+   ]
+  },
+  {
+   "name": "06-reglas-de-un-rol",
+   "url": "EditRole?code=jefatura",
+   "steps": [
+    {
+     "click": "a[href=\"#RoleAccess\"]"
+    },
+    {
+     "click": "text=Menú Informes"
+    },
+    {
+     "wait": 500
+    }
+   ],
+   "highlight": [
+    {
+     "target": "a[href=\"#RoleAccess\"]",
+     "label": "1"
+    },
+    {
+     "target": "text=Menú Informes",
+     "label": "2"
+    },
+    {
+     "target": "#checkbox-large-show-MegaSearch",
+     "label": "3",
+     "padding": 7
+    },
+    {
+     "target": "#checkbox-large-update-MegaSearch",
+     "label": "4",
+     "padding": 7
+    },
+    {
+     "target": "#RoleAccess .btn-spin-action",
+     "label": "5"
+    }
+   ],
+   "clip": [
+    "a[href=\"#RoleAccess\"]",
+    "#checkbox-large-delete-MegaSearch",
+    "#checkbox-large-delete-Dashboard"
+   ],
+   "margin": 30
+  },
+  {
+   "name": "07-usuarios-de-un-rol",
+   "url": "EditRole?code=jefatura",
+   "steps": [
+    {
+     "click": "a[href=\"#EditRoleUser\"]"
+    },
+    {
+     "click": "text=Añadir"
+    },
+    {
+     "wait": 800
+    }
+   ],
+   "highlight": [
+    {
+     "target": "a[href=\"#EditRoleUser\"]",
+     "label": "1"
+    },
+    {
+     "target": "text=Añadir",
+     "label": "2"
+    },
+    {
+     "target": "#EditRoleUser select",
+     "nth": 0,
+     "label": "3"
+    },
+    {
+     "target": "#EditRoleUser button.btn-success",
+     "label": "4"
+    }
+   ],
+   "clip": [
+    "a[href=\"#EditRoleUser\"]",
+    "#EditRoleUser"
+   ],
+   "margin": 4
+  }
+ ]
+}
