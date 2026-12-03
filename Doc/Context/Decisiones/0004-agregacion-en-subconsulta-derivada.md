@@ -12,7 +12,7 @@ Lo natural era agrupar en la consulta principal con `getGroupFields()`. Se hizo 
 
 Los flags se agregan en una subconsulta derivada (`getSQLFrom()`) y salen como columnas normales, filtrables con un `Where::eq`. Es el mismo patrón que, según el docblock, ya se usó en `BuscadorAcumulado` por otro motivo.
 
-El valor efectivo es el **más permisivo** (`MAX`) salvo `onlyownerdata`, que restringe (`MIN`). Filtrar antes de agrupar daría los usuarios con *algún* rol sin escritura aunque otro se la conceda.
+El valor efectivo de escritura, borrado, exportación e importación es el **más permisivo** (`MAX`); desde la 1.09 también `onlyownerdata`, que el core combina con OR. Filtrar antes de agrupar daría los usuarios con *algún* rol sin escritura aunque otro se la conceda.
 
 ## Consecuencias
 

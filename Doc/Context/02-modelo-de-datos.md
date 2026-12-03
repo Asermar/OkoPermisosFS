@@ -19,7 +19,7 @@ Los permisos vienen **solo de roles**; la única «asignación directa» es `use
   no evidente:
   - `roles` lleva «(admin)» delante si lo es; `roles_por_rol` es solo lo que dan los roles; `roles_cercado` es la lista
     entre comas (`,ventas,`) para filtrar por un rol sin casar `ventasconsulta`.
-  - `puede_*` van con el valor **más permisivo** de todos los roles (`MAX`); `solo_lo_suyo` con `MIN`, porque restringe.
+  - `puede_*` van con el valor **más permisivo** de todos los roles (`MAX`). El core combina `onlyownerdata` con OR (`ControllerPermissions.php:147`): basta un rol con la restricción para restringir; desde la 1.09 `solo_lo_suyo` también va con `MAX`.
   - `en_el_menu` es del usuario: la página sale en menú **y** tiene acceso. El filtro «solo menú / solo fichas» mira la
     página (`p.showonmenu`), que es otra pregunta.
   - `entidad`, `prefijo` y `pagina_orden` existen para ordenar (ver [04](04-sql-en-dos-motores.md)).

@@ -1,15 +1,27 @@
 {
     "User": {
+        "como-usar-okopermisos.md": {
+            "title": "Cómo usar OkoPermisos para ver quién puede hacer qué",
+            "title_short": "Usar OkoPermisos",
+            "permalink": "como-usar-okopermisos",
+            "ordernum": 5,
+            "imageurl": "Doc/Assets/como-usar-okopermisos/02-permisos-efectivos.png",
+            "icon": "fa-solid fa-user-shield",
+            "color": "primary",
+            "keywords": "permisos,permisos efectivos,roles,usuarios,impacto de quitar,vista del menú,administradores,auditar permisos,quién puede",
+            "controllers": "AdminPermisos",
+            "visibility": true
+        },
         "conceder-un-permiso-especial.md": {
-            "title": "Cómo conceder un permiso especial y ver quién lo tiene",
-            "title_short": "Conceder un permiso especial",
+            "title": "Cómo asignar permisos a un rol, incluidos los permisos especiales",
+            "title_short": "Asignar permisos",
             "permalink": "conceder-un-permiso-especial",
             "ordernum": 10,
             "imageurl": "Doc/Assets/conceder-un-permiso-especial/02-reglas-del-rol.png",
             "icon": "fa-solid fa-star",
             "color": "primary",
-            "keywords": "permisos,permiso especial,roles,reglas,conceder,quién tiene acceso",
-            "controllers": "AdminPermisos",
+            "keywords": "permisos,roles,reglas,asignar permisos,dar acceso,permiso especial,conceder,quién tiene acceso,usuarios",
+            "controllers": "AdminPermisos,EditRole,ListUser,EditUser",
             "visibility": true,
             "idpublication": 5218,
             "assets": {
@@ -29,20 +41,76 @@
                     "url": "/MyFiles/2026/12/9415_forja_lv7yychfad_04_permisos_efectivos.png?myft=e5e1703d2ecd9fc47e3c21809df051359dfc36428042a439cc0e8ade61744feb",
                     "sha256": "bc401d74d384d974201cf7d9bef2cb77b4b866e63f4a299e913c1fa3fa8e4c95"
                 }
-            }
+            },
+            "parent": "como-usar-okopermisos.md"
         }
     },
     "Dev": {
+        "como-esta-hecho-okopermisos.md": {
+            "title": "Cómo está hecho OkoPermisos",
+            "title_short": "Cómo está hecho",
+            "permalink": "como-esta-hecho-okopermisos",
+            "ordernum": 5,
+            "icon": "fa-solid fa-diagram-project",
+            "color": "info",
+            "keywords": "okopermisos,arquitectura,plugin,permisos,PanelController,JoinModel,solo lectura,colaborar",
+            "visibility": true
+        },
+        "de-donde-salen-los-datos-de-okopermisos.md": {
+            "title": "De dónde salen los datos de OkoPermisos: las vistas y lo que lee del core",
+            "title_short": "De dónde salen los datos",
+            "permalink": "de-donde-salen-los-datos-de-okopermisos",
+            "ordernum": 10,
+            "icon": "fa-solid fa-database",
+            "color": "info",
+            "keywords": "PermisoEfectivo,ImpactoDeQuitar,JoinModel,roles_access,roles_users,permisos efectivos,vistas",
+            "visibility": true,
+            "parent": "como-esta-hecho-okopermisos.md"
+        },
+        "el-sql-de-okopermisos-en-mysql-y-postgresql.md": {
+            "title": "El SQL de OkoPermisos en MySQL/MariaDB y PostgreSQL",
+            "title_short": "SQL en dos motores",
+            "permalink": "el-sql-de-okopermisos-en-mysql-y-postgresql",
+            "ordernum": 20,
+            "icon": "fa-solid fa-server",
+            "color": "info",
+            "keywords": "PostgreSQL,MySQL,MariaDB,Motor,GROUP_CONCAT,STRING_AGG,colación,SQL",
+            "visibility": true,
+            "parent": "como-esta-hecho-okopermisos.md"
+        },
+        "decisiones-de-diseno-de-okopermisos.md": {
+            "title": "Decisiones de diseño de OkoPermisos",
+            "title_short": "Decisiones de diseño",
+            "permalink": "decisiones-de-diseno-de-okopermisos",
+            "ordernum": 30,
+            "icon": "fa-solid fa-scale-balanced",
+            "color": "info",
+            "keywords": "decisiones,diseño,solo lectura,permiso especial,PermisoEspecial,API obsoleta,PermisosEspeciales",
+            "visibility": true,
+            "parent": "como-esta-hecho-okopermisos.md"
+        },
+        "trampas-del-core-que-okopermisos-ya-pago.md": {
+            "title": "Trampas del core que OkoPermisos ya pagó",
+            "title_short": "Trampas del core",
+            "permalink": "trampas-del-core-que-okopermisos-ya-pago",
+            "ordernum": 40,
+            "icon": "fa-solid fa-triangle-exclamation",
+            "color": "warning",
+            "keywords": "PanelController,JoinModel,MenuManager,Init,getIncludeViews,errores,trampas",
+            "visibility": true,
+            "parent": "como-esta-hecho-okopermisos.md"
+        },
         "registrar-un-permiso-especial.md": {
             "title": "Registrar un permiso especial desde un plugin",
             "title_short": "Registrar un permiso especial",
             "permalink": "registrar-un-permiso-especial",
-            "ordernum": 10,
+            "ordernum": 50,
             "icon": "fa-solid fa-code",
             "color": "info",
             "keywords": "permisos,permiso especial,PermisoEspecial,exigir,puede,dependencia opcional",
             "visibility": true,
-            "idpublication": 5217
+            "idpublication": 5217,
+            "parent": "como-esta-hecho-okopermisos.md"
         }
     }
 }
