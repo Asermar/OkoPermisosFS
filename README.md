@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="#changelog"><img alt="Versión" src="https://img.shields.io/badge/Versi%C3%B3n-1.08-blue?style=for-the-badge"/></a>
+  <a href="#changelog"><img alt="Versión" src="https://img.shields.io/badge/Versi%C3%B3n-1.09-blue?style=for-the-badge"/></a>
   <img src="https://img.shields.io/badge/FacturaScripts-≥%20v2026-1f4e79?style=for-the-badge" alt="FacturaScripts"/>
   <img src="https://img.shields.io/badge/PHP-≥%208.1-777bb4?style=for-the-badge" alt="PHP"/>
   <a href="#licencia"><img src="https://img.shields.io/badge/licencia-LGPL--3.0--or--later-green?style=for-the-badge" alt="licencia"/></a>
@@ -343,6 +343,33 @@ Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quita
   convierte el plugin dueño con una migración propia.
 
 ## Changelog
+
+### v1.09
+- **«Sólo lo suyo» se calcula como lo calcula el core**: basta con que **uno** de los roles del usuario
+  tenga la restricción en esa página para que «Permisos efectivos» y la «Vista del menú» la marquen.
+  **Por qué**: el plugin la agregaba con `MIN()`, así que sólo la marcaba si la tenían **todos** los
+  roles del usuario, mientras que el core las combina con un O lógico
+  (`ControllerPermissions::applyAccessRules`). Un usuario con un rol restringido y otro sin restringir
+  salía aquí como no restringido y en el core lo estaba — es decir, el plugin decía lo contrario de lo
+  que hace el programa que explica. Lo fija un test que cae al volver al `MIN()`, en los dos motores.
+- **El plugin deja de cambiar textos del core**: con OkoPermisos activo, «Grupos» se leía «Roles» y
+  «Nombre de página» se leía «Página» **en toda la aplicación**, no sólo en sus pantallas. **Por qué**:
+  su `Translation/es_ES.json` definía `roles`, `pagename` y `title`, que son claves del core, y las
+  traducciones de un plugin se juntan con las del core. Se han borrado las tres, y la pestaña del panel
+  y el mensaje de cómo se concede un permiso especial dicen el texto del core. Lo vigila un test que cae
+  si se restaura `roles`.
+- **La «Vista del menú» vuelve a fijar sus paneles**: el `custom.css` del core declara
+  `.dropdown-menu { position: absolute !important }`, y ese `!important` anulaba la clase
+  `position-static` con la que el panel se quedaba en su sitio. Medido en Chrome a 1600 px de ancho con
+  tres menús abiertos: los paneles medían 1585 px y se solapaban entre sí y con «Permisos especiales»,
+  y la página se iba a 2720 px; con el arreglo, 426 px cada uno, sin solaparse, y la página se queda en
+  1585 px.
+- **La API obsoleta `Lib/PermisosEspeciales` se retira en la 1.10, no en la 1.09**, como anunciaban el
+  README y su `@deprecated`. **Por qué**: la 1.09 es un arreglo, y un arreglo no se mezcla con un cambio
+  que puede romper a otros plugins. Los changelogs ya publicados que anunciaban la 1.09 no se tocan: son
+  lo que se dijo entonces.
+
+  **Al actualizar**: no hay migración ni dependencia nueva, y los permisos concedidos no se tocan.
 
 ### v1.08
 - **La Vista del menú ya no dice que un acceso sin «Permitir modificar» deja ver la hoja del permiso**:
