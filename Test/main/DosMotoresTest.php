@@ -35,6 +35,7 @@ use FacturaScripts\Dinamic\Model\Role;
 use FacturaScripts\Dinamic\Model\RoleAccess;
 use FacturaScripts\Dinamic\Model\RoleUser;
 use FacturaScripts\Dinamic\Model\User;
+use FacturaScripts\Plugins\OkoPermisos\Lib\MenuDelUsuario;
 use FacturaScripts\Plugins\OkoPermisos\Lib\Motor;
 use FacturaScripts\Test\Traits\LogErrorsTrait;
 use PHPUnit\Framework\TestCase;
@@ -343,10 +344,38 @@ final class DosMotoresTest extends TestCase
         $this->assertSame(2, (int)$fila->cuantos_roles);
         $this->assertSame(1, (int)$fila->puede_escribir, 'uno escribe: el más permisivo gana');
         $this->assertSame(0, (int)$fila->puede_borrar, 'ninguno borra');
-        $this->assertSame(0, (int)$fila->solo_lo_suyo, 'uno no restringe a lo suyo: la restricción no aplica');
+        $this->assertSame(1, (int)$fila->solo_lo_suyo, 'uno restringe a lo suyo: como en el core, la restricción aplica');
         $this->assertSame(1, (int)$fila->en_el_menu, 'es de menú y tiene acceso');
 
         $this->assertSame('(admin) okomotorrola,okomotorrolb', $this->fila($pagina, 'okomotor2')->roles);
+    }
+
+    /**
+     * @description
+     * **«Sólo lo suyo» se calcula como el core: basta UN rol con la restricción.** El core la combina con
+     * OR (`ControllerPermissions::applyAccessRules`), así que un usuario con un rol que la tiene y otro que
+     * no queda restringido. La columna de Permisos efectivos y la etiqueta de la Vista del menú tienen que
+     * decirlo. Control: con ninguno de los dos roles restringiendo, ni la columna ni la etiqueta.
+     */
+    public function testSoloLoSuyoBastaConUnRol(): void
+    {
+        $pagina = 'ListOkoPermisosPruebaSuyo';
+        $this->accesos($this->rol('okomotorrolc'), [$pagina => false], true);
+        $this->accesos($this->rol('okomotorrold'), [$pagina => false], false);
+        $this->accesos($this->rol('okomotorrole'), [$pagina => false], false);
+        $this->usuario('okomotor3', false);
+        $this->asignar('okomotor3', 'okomotorrolc');
+        $this->asignar('okomotor3', 'okomotorrold');
+        $this->usuario('okomotor4', false);
+        $this->asignar('okomotor4', 'okomotorrold');
+        $this->asignar('okomotor4', 'okomotorrole');
+
+        $this->assertSame(1, (int)$this->fila($pagina, 'okomotor3')->solo_lo_suyo, 'un rol restringe: aplica');
+        $this->assertSame(0, (int)$this->fila($pagina, 'okomotor4')->solo_lo_suyo, 'control: ninguno restringe');
+
+        $etiqueta = Tools::trans('okopermisos-et-solo-suyo');
+        $this->assertContains($etiqueta, $this->etiquetasEnElMenu('okomotor3', $pagina));
+        $this->assertNotContains($etiqueta, $this->etiquetasEnElMenu('okomotor4', $pagina));
     }
 
     /** Da a un rol acceso a cada página, con escritura según el valor y sin borrar. */
@@ -402,6 +431,18 @@ final class DosMotoresTest extends TestCase
         }
 
         return $controlador;
+    }
+
+    /** Los textos de las etiquetas de `$pagina` en la Vista del menú de `$nick`, del árbol real. */
+    private function etiquetasEnElMenu(string $nick, string $pagina): array
+    {
+        foreach (MenuDelUsuario::arbol($nick)['okopermprueba']['hijos'] ?? [] as $hijo) {
+            if ('pagina' === $hijo['tipo'] && $pagina === $hijo['pagina']['nombre']) {
+                return array_column($hijo['pagina']['etiquetas'], 'texto');
+            }
+        }
+
+        $this->fail('la Vista del menú de ' . $nick . ' no tiene ' . $pagina);
     }
 
     private function fila(string $pagina, string $nick = 'okomotor1'): PermisoEfectivo
