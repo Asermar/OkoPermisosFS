@@ -31,6 +31,12 @@
     diferencia deliberada de comportamiento: el aspecto es el mismo, pero caben varios a la vez —en
     rejilla, no apilados, que es lo que obligaba a bajar la página.
 
+    El panel se fija con `position: static !important` EN LÍNEA, no con la clase `position-static`:
+    `Core/Assets/CSS/custom.css` declara `.dropdown-menu { position: absolute !important }`, con la misma
+    especificidad que la clase de Bootstrap y cargado después, así que ganaba. El panel salía de flujo, se
+    montaba sobre el nodo «Permisos especiales» y ensanchaba la página. Un `!important` en línea gana a
+    cualquier hoja, y toca sólo estos paneles: el resto de `.dropdown-menu` de la página sigue igual.
+
     ## Los puntos de extensión se resuelven una vez, arriba
 
     `OkoPermisosVistaDelMenu_pagina` sale en cada página del árbol y `OkoPermisosVistaDelMenu_especial`
@@ -108,7 +114,7 @@
                     {# el `collapse` va en la COLUMNA: así la cerrada sale del flujo de la rejilla #}
                     <div class="col collapse" id="menu-{{ loop.index }}">
                         {# `dropdown-menu` + `show` es el panel del menú real, aquí fijado en su sitio #}
-                        <div class="dropdown-menu show position-static float-none w-100 h-100 shadow-sm">
+                        <div class="dropdown-menu show float-none w-100 h-100 shadow-sm" style="position: static !important;">
                             <h6 class="dropdown-header">
                                 {{ menu.titulo }}
                                 <span class="float-end fw-normal">{{ menu.tiene }}/{{ menu.total }}</span>
@@ -135,7 +141,7 @@
                 que van aparte, en el mismo panel fijado que los menús.
             #}
             {% if fsc.especiales is not empty %}
-                <div class="dropdown-menu show position-static float-none w-100 shadow-sm mt-2">
+                <div class="dropdown-menu show float-none w-100 shadow-sm mt-2" style="position: static !important;">
                     <h6 class="dropdown-header">
                         <i class="fa-solid fa-star fa-fw me-1"></i>{{ trans('okopermisos-especiales') }}
                         <span class="float-end fw-normal">{{ fsc.especiales | filter(e => e.tiene) | length }}/{{ fsc.especiales | length }}</span>
