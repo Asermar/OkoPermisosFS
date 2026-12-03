@@ -334,7 +334,9 @@ Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quita
     o un `Cache::clear()` no lo repiten. Si el fichero no se puede escribir, el aviso se limita a uno por
     hora con `Cache`, y el registro dice que el fichero no se puede escribir. Dos peticiones simultáneas
     pueden avisar las dos el mismo día.
-- **Se retira**: la 1.09, tres versiones después de la que la reintroduce.
+- **Se retira**: la 1.10. El plazo era la 1.09, tres versiones después de la 1.06, que la reintroduce;
+  pero la 1.09 es un arreglo y no la retira: un arreglo no se mezcla con un cambio que puede romper a
+  otros plugins.
 - **La sustituye**: `Lib/PermisoEspecial`. Cada permiso pasa a ser un controlador que hereda de ella, y
   el punto a controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`; ver «Permisos especiales en
   un plugin». Las concesiones del diseño anterior —el ajuste `okopermisos`, un rol por código— las
