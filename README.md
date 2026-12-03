@@ -30,6 +30,7 @@ menú, usuarios y roles.
 - Un administrador tiene acceso a todo, como en FacturaScripts, y su columna de roles lo marca con
   «(admin)»; los demás permisos de la fila siguen siendo los de sus roles.
 - Los flags agregados por su valor **más permisivo**: un rol restrictivo no restringe si otro concede.
+  «Sólo lo suyo» va al revés, como en el core: basta un rol con la restricción para que aplique.
 - Distingue **entrar** de **escribir**, que en el core se confunden con facilidad.
 - Incluye las páginas que no salen en ningún menú —las fichas—, que son la mayoría y las que cortan la
   navegación cuando faltan.
