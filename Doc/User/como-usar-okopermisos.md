@@ -69,7 +69,7 @@ Se ordena por **Lo perderían**, de más a menos, para que lo que más gente afe
 
 ![Vista del menú de un usuario, con el desplegable Usuario, el menú Ventas con su contador y el nodo Permisos especiales marcados](../Assets/como-usar-okopermisos/04-vista-del-menu.png)
 
-Pulsa el nombre de un menú para desplegar sus páginas. Lo que el usuario tiene sale con su icono, el nombre de la página, sus etiquetas (**lectura**, **exportar**, **importar**, **escritura**, **borrado**, **sólo lo suyo**) y los roles que se lo dan (1). Lo que no tiene sale atenuado y en una sola línea (2).
+Pulsa el nombre de un menú para desplegar sus páginas: los paneles se quedan abiertos, así que puedes tener varios a la vez y compararlos. Lo que el usuario tiene sale con su icono, el nombre de la página, sus etiquetas (**lectura**, **exportar**, **importar**, **escritura**, **borrado**, **sólo lo suyo**) y los roles que se lo dan (1). Lo que no tiene sale atenuado y en una sola línea (2). Debajo, el nodo **Permisos especiales** (3) sigue en su sitio.
 
 ![Menú Ventas desplegado, con la página Clientes concedida y la página Pedidos atenuada marcadas](../Assets/como-usar-okopermisos/05-menu-desplegado.png)
 

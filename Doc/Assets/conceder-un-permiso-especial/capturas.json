@@ -9,6 +9,29 @@
  },
  "captures": [
   {
+   "name": "01-indice-de-permisos-especiales",
+   "url": "AdminPermisos?activetab=PermisosEspeciales",
+   "highlight": [
+    {
+     "target": "#PermisosEspeciales-tab",
+     "label": "1"
+    },
+    {
+     "target": "tr.okopermisos-familia",
+     "label": "2"
+    },
+    {
+     "target": "text=Reabrir un parte cerrado",
+     "label": "3",
+     "arrow": "right"
+    }
+   ],
+   "clip": [
+    "#ListPermisoEfectivo-tab",
+    "#PermisosEspeciales table"
+   ]
+  },
+  {
    "name": "05-lista-de-roles",
    "url": "ListUser?activetab=ListRole",
    "highlight": [
@@ -105,5 +128,8 @@
    ],
    "margin": 4
   }
+ ],
+ "hide": [
+  "p.text-muted.small"
  ]
 }

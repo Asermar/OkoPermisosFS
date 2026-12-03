@@ -17,7 +17,7 @@ Los permisos vienen **solo de roles**: no hay una tabla usuario × página, y la
 
 - **`roles`** lleva «(admin)» delante si el usuario es administrador; **`roles_por_rol`** es solo lo que dan los roles.
 - **`roles_cercado`** es la lista de roles entre comas (`,ventas,`). Sirve para filtrar por un rol sin que `ventas` case también con `ventasconsulta`.
-- **`puede_escribir`, `puede_borrar`, `puede_exportar` y `puede_importar`** valen lo que da el rol **más permisivo** de los que tiene el usuario (`MAX`). En el core, `onlyownerdata` se combina con un OR entre los roles (`ControllerPermissions.php:147`): basta un rol con la restricción para que el usuario quede restringido.
+- **`puede_escribir`, `puede_borrar`, `puede_exportar` y `puede_importar`** valen lo que da el rol **más permisivo** de los que tiene el usuario (`MAX`). En el core, `onlyownerdata` se combina con un OR entre los roles (`ControllerPermissions.php:147`): basta un rol con la restricción para que el usuario quede restringido. Desde la 1.09 `solo_lo_suyo` se agrega con `MAX` igual que los demás permisos.
 - **`en_el_menu`** es del usuario: la página sale en el menú del programa **y** el usuario tiene acceso. El filtro «Sólo las visibles en el menú / Sólo las NO visibles (fichas)» del panel mira otra cosa: la página (`p.showonmenu`).
 - **`entidad`, `prefijo` y `pagina_orden`** existen solo para ordenar (ver [El SQL de OkoPermisos en MySQL/MariaDB y PostgreSQL](el-sql-de-okopermisos-en-mysql-y-postgresql.md)).
 - Una fila de `roles_access` huérfana (de una página borrada) sale, pero solo para quien la tiene concedida.

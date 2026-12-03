@@ -8,7 +8,7 @@ Necesitas poder editar los roles en **menú Administrador** → **Usuarios**. Pa
 
 Ve a **menú Administrador** → **Usuarios**, pulsa la pestaña **Grupos** (la de los roles) y abre el rol que quieras cambiar (o pulsa **Nuevo** para crear uno).
 
-![Pestaña de roles de la lista de usuarios, con el rol Jefatura de taller marcado](../Assets/conceder-un-permiso-especial/05-lista-de-roles.png)
+![Pestaña Grupos de la lista de usuarios, con el rol Jefatura de taller marcado](../Assets/conceder-un-permiso-especial/05-lista-de-roles.png)
 
 Dentro de la ficha del rol:
 

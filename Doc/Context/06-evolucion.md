@@ -29,4 +29,4 @@ y [0005](Decisiones/0005-compatibilidad-con-postgresql.md) (1.07).
 Según el changelog y `CLAUDE.md`: el ajuste `okopermisos` con un rol por permiso y su pestaña (1.04); las páginas sueltas
 `ListPermisoEfectivo`, `PermisosEspeciales` y `VistaDelMenu` (1.03); el orden por el `ordernum` y el título de la lista de
 cada entidad (retirado por parecer desordenado, docblock de `PermisoEfectivo`); una página `AdminPermisosEspeciales`
-(retirada tras la revisión, `CLAUDE.md`). La API vieja se retira de nuevo en la **1.09** (README, «Obsoleto»).
+(retirada tras la revisión, `CLAUDE.md`). La API vieja se retira de nuevo en la **1.10** (README, «Obsoleto»).

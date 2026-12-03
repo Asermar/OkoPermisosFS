@@ -180,9 +180,6 @@
      "wait": 800
     }
    ],
-   "hide": [
-    "#VistaDelMenu .dropdown-menu.mt-2"
-   ],
    "highlight": [
     {
      "target": "#VistaDelMenu .col .dropdown-menu >> text=Clientes",
@@ -191,11 +188,15 @@
     {
      "target": "#VistaDelMenu .col .dropdown-menu >> text=Pedidos",
      "label": "2"
+    },
+    {
+     "target": "#VistaDelMenu .dropdown-menu.mt-2",
+     "label": "3"
     }
    ],
    "clip": [
     "#VistaDelMenu nav",
-    "#VistaDelMenu .col .dropdown-menu .dropdown-item.disabled:last-child"
+    "#VistaDelMenu .dropdown-menu.mt-2"
    ],
    "margin": 10
   },

@@ -2,7 +2,7 @@
 
 - Fecha: 1.06, 2026-11-03
 - Commits: `a55d619`
-- Estado: vigente; se retira en la 1.09 según el README
+- Estado: vigente; se retira en la 1.10 según el README (el plazo era la 1.09, pero la 1.09 es un arreglo y no la retira)
 
 ## Contexto
 
@@ -16,4 +16,4 @@ El día se recuerda en `MyFiles/okopermisos-obsoleto.json` y no en `Cache`, cuya
 
 ## Consecuencias
 
-El README tiene la sección «Obsoleto» con el plazo (1.09, tres versiones después). Al retirarla hay que quitar también el `Init` que registra la función Twig, la vista `OkoPermisosAvisoObsoletos` y el gancho `MenuTemplate_HeadEnd`.
+El README tiene la sección «Obsoleto» con el plazo (1.10: el plazo era la 1.09, tres versiones después de la 1.06, pero la 1.09 no la retira). Al retirarla hay que quitar también el `Init` que registra la función Twig, la vista `OkoPermisosAvisoObsoletos` y el gancho `MenuTemplate_HeadEnd`.

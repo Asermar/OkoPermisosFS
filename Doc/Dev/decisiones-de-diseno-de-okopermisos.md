@@ -38,7 +38,7 @@ La 1.08 corrigió los textos, que afirmaban que un acceso sin «Permitir modific
 
 Lo natural era agrupar en la consulta principal con `getGroupFields()`. Se hizo así al principio y hubo que rehacerlo: `JoinModel` construye `WHERE … GROUP BY` y no genera `HAVING`, así que un campo agregado no se puede filtrar, y `Where` no admite SQL crudo.
 
-Los permisos se agregan en una subconsulta derivada (`getSQLFrom()`) y salen como columnas normales, filtrables con `Where::eq`. El valor efectivo de los permisos de escritura, borrado, exportación e importación es el más permisivo (`MAX`), como en el core. `ImpactoDeQuitar` sí agrupa en la principal, porque no filtra por el agregado. Quien reutilice `PermisoEfectivo` debe filtrar por `tiene_acceso` o `cuantos_roles`; ver [De dónde salen los datos de OkoPermisos](de-donde-salen-los-datos-de-okopermisos.md).
+Los permisos se agregan en una subconsulta derivada (`getSQLFrom()`) y salen como columnas normales, filtrables con `Where::eq`. El valor efectivo de los permisos de escritura, borrado, exportación e importación es el más permisivo (`MAX`), como en el core. `onlyownerdata` también se agrega con `MAX` desde la 1.09: el core combina esa restricción con un OR entre los roles, y basta uno que la tenga para que el usuario quede restringido. `ImpactoDeQuitar` sí agrupa en la principal, porque no filtra por el agregado. Quien reutilice `PermisoEfectivo` debe filtrar por `tiene_acceso` o `cuantos_roles`; ver [De dónde salen los datos de OkoPermisos](de-donde-salen-los-datos-de-okopermisos.md).
 
 ## 5. Compatibilidad con PostgreSQL y `Lib/Motor`
 
@@ -50,7 +50,7 @@ El SQL común se escribe para los dos motores, y lo que no tiene forma común vi
 
 La 1.04 borró `Lib/PermisosEspeciales`. El registro se hacía desde el `Init` de otros plugins, y el core no recoge los errores de un `Init`: un plugin que aún la llamara tumbaba la instalación entera con `Class not found`. El core tampoco comprueba versiones mínimas de dependencias, así que nada lo avisaba.
 
-La 1.06 la devolvió con las mismas firmas, marcadas `@deprecated`, pero sin hacer lo que hacía: no registra, `registrados()` está vacío, y `puede()`, `exigir()` y `motivo()` niegan a todos salvo al administrador. Avisa del plugin que la usa en el gestor de plugins y una vez al día en el canal de registro `okopermisos-obsoleto`. El día se recuerda en `MyFiles/okopermisos-obsoleto.json` y no en la caché, cuyas entradas caducan a la hora; si el fichero no se puede escribir, se frena con la caché y, si esta no recuerda, con una consulta a `logs`. Se retira en la 1.09; al hacerlo hay que quitar también el `Init` que registra la función Twig, la vista `OkoPermisosAvisoObsoletos` y el gancho `MenuTemplate_HeadEnd`.
+La 1.06 la devolvió con las mismas firmas, marcadas `@deprecated`, pero sin hacer lo que hacía: no registra, `registrados()` está vacío, y `puede()`, `exigir()` y `motivo()` niegan a todos salvo al administrador. Avisa del plugin que la usa en el gestor de plugins y una vez al día en el canal de registro `okopermisos-obsoleto`. El día se recuerda en `MyFiles/okopermisos-obsoleto.json` y no en la caché, cuyas entradas caducan a la hora; si el fichero no se puede escribir, se frena con la caché y, si esta no recuerda, con una consulta a `logs`. Se retira en la 1.10; al hacerlo hay que quitar también el `Init` que registra la función Twig, la vista `OkoPermisosAvisoObsoletos` y el gancho `MenuTemplate_HeadEnd`.
 
 ## 7. `existe()` lee `pages` con el `Page` del core
 
