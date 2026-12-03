@@ -47,6 +47,7 @@ use FacturaScripts\Dinamic\Model\User;
  */
 class PermisosEspeciales
 {
+    /** El grupo de ajustes de la API retirada; otros plugins lo leen para migrar sus concesiones. */
     public const AJUSTES = 'okopermisos';
 
     /** El canal del registro donde se apunta quién sigue usando esta API. */
@@ -248,6 +249,13 @@ class PermisosEspeciales
         return Tools::trans('okopermisos-especial-origen-desconocido');
     }
 
+    /**
+     * Por qué se niega, o cadena vacía si el usuario (el de la sesión si no se pasa) es administrador. Es el único que
+     * conserva el permiso con la API retirada.
+     *
+     * @param string $codigo el código del permiso, tal como lo pasó el plugin que la llama
+     * @param User|null $user el usuario a comprobar; sin él, el de la sesión
+     */
     private static function motivoSinAviso(string $codigo, ?User $user): string
     {
         $user = $user ?? Session::user();

@@ -70,8 +70,14 @@ class AdminPermisos extends PanelController
     /** @var array<int, array<string, mixed>> los permisos especiales, con su estado para el usuario elegido */
     public array $especiales = [];
 
+    /** @var string el nick elegido en la vista del menú; vacío si no hay uno o no existe como usuario */
     public string $nickElegido = '';
 
+    /**
+     * Datos de la página: va en el menú `admin`, con el título `okopermisos-permisos`.
+     *
+     * @return array<string, mixed>
+     */
     public function getPageData(): array
     {
         $data = parent::getPageData();
@@ -196,6 +202,12 @@ class AdminPermisos extends PanelController
             ->setSettings('btnDelete', false);
     }
 
+    /**
+     * La lista de permisos efectivos (`Join\PermisoEfectivo`): órdenes, búsquedas, filtros por usuario, menú, grupo,
+     * acceso y cada permiso, y el botón que salta a la vista del menú. Sin clic: la fila no es un registro.
+     *
+     * @param string $viewName nombre de la pestaña
+     */
     protected function createViewsEfectivos(string $viewName = 'ListPermisoEfectivo'): void
     {
         $this->addListView($viewName, 'Join\PermisoEfectivo', 'okopermisos-efectivos', 'fa-solid fa-user-check')
@@ -433,7 +445,6 @@ class AdminPermisos extends PanelController
         }
     }
 
-    /** Lo que puede hacer cada usuario, y por qué rol. */
     /**
      * Los menús que de verdad existen, para el filtro.
      *
@@ -515,6 +526,10 @@ class AdminPermisos extends PanelController
         return $valores;
     }
 
+    /**
+     * Carga el árbol del menú y los permisos especiales del usuario que pide la petición (`nick`). Si el nick no
+     * existe lo descarta, para que no llegue tal cual a los puntos de extensión.
+     */
     private function cargarVistaDelMenu(): void
     {
         $this->nickElegido = (string)$this->request->query('nick', '');
