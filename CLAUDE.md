@@ -85,6 +85,12 @@ el punto a controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`.
   grupo —`roles`, `rules`, `show`, `allow-update`, el código del menú y el título de la página—, no con
   texto escrito a mano: sigue lo que la instalación pinta allí. Si una instalación traduce `roles` como
   «Roles» y no como «Grupos», el mensaje lo sigue.
+- **El plugin no define claves del core.** Las traducciones de los plugins se juntan con las del core, y
+  una clave repetida cambia el texto en toda la aplicación: hasta la 1.08 el plugin definía `roles`
+  («Roles»), `pagename` y `title`, y el «Grupos» del core se leía «Roles» en todas partes. Ahora la pestaña
+  de roles y `comoSeConcede()` dicen lo del core. Las claves propias llevan el prefijo `okopermisos`; la
+  única excepción es `permisos-especiales`, el código de menú, que el core no tiene. Lo vigila
+  `TraduccionesTest`.
 - **`motivo()`**: página no instalada (o que no es del menú de permisos) → niega, también al admin;
   sin sesión → niega (`sinSesion()`, ver Frontera); si no, `can(update)`. La negativa nombra el permiso
   y la página que lo concede.
