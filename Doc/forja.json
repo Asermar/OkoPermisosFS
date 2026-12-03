@@ -10,7 +10,26 @@
             "color": "primary",
             "keywords": "permisos,permiso especial,roles,reglas,conceder,quién tiene acceso",
             "controllers": "AdminPermisos",
-            "visibility": true
+            "visibility": true,
+            "idpublication": 5218,
+            "assets": {
+                "Assets/conceder-un-permiso-especial/01-indice-de-permisos-especiales.png": {
+                    "url": "/MyFiles/2026/12/9412_forja_qe7knnl6bu_01_indice_de_permisos_especiales.png?myft=e1bc3fef074f44cb8e13bdc42d2580d2aa3d302edbce47f64d7d54ddfb30609c",
+                    "sha256": "d647c8ab68a450444cec292ca41f4ac2270e0152600a790d6bf2ece4818f2bfc"
+                },
+                "Assets/conceder-un-permiso-especial/02-reglas-del-rol.png": {
+                    "url": "/MyFiles/2026/12/9413_forja_zc9mwt24ii_02_reglas_del_rol.png?myft=05999ec40d14536e5208ef408babc7767cc5a5d469683ef08768aa1f5bea9267",
+                    "sha256": "b72b4fdf9773bde22e5cbb40ab6e10c69feeadf2e8ce422654b4953eee7f6a07"
+                },
+                "Assets/conceder-un-permiso-especial/03-hoja-del-permiso.png": {
+                    "url": "/MyFiles/2026/12/9414_forja_q9n6reta9g_03_hoja_del_permiso.png?myft=e82b973d313c1489dbe0e7ffbb0989239dde5a71e2acc7c93d7bf72689332668",
+                    "sha256": "c84fb0a596d3342e02f15ab6fe272d225259a15b2a2f84a24d575b72679c3f59"
+                },
+                "Assets/conceder-un-permiso-especial/04-permisos-efectivos.png": {
+                    "url": "/MyFiles/2026/12/9415_forja_lv7yychfad_04_permisos_efectivos.png?myft=e5e1703d2ecd9fc47e3c21809df051359dfc36428042a439cc0e8ade61744feb",
+                    "sha256": "bc401d74d384d974201cf7d9bef2cb77b4b866e63f4a299e913c1fa3fa8e4c95"
+                }
+            }
         }
     },
     "Dev": {
@@ -22,7 +41,8 @@
             "icon": "fa-solid fa-code",
             "color": "info",
             "keywords": "permisos,permiso especial,PermisoEspecial,exigir,puede,dependencia opcional",
-            "visibility": true
+            "visibility": true,
+            "idpublication": 5217
         }
     }
 }
