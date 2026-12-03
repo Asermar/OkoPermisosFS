@@ -20,7 +20,7 @@ permisos.
 | `View/*.twig` | Fragmentos que pinta el panel con `addHtmlView` (`OkoPermisosIndice`, `OkoPermisosVistaDelMenu`) y la hoja (`OkoPermisosHoja`); `OkoPermisosAvisoObsoletos` es el aviso del gestor de plugins. |
 | `Extension/View/MenuTemplate_HeadEnd.html.twig` | Gancho del menú del core que incluye el aviso de la API obsoleta. |
 | `XMLView/` | `ListPermisoEfectivo`, `ListImpactoDeQuitar` y `SettingsOkoPermisosPrefijos` (pestaña en el Panel de control). |
-| `Test/main/` | Un escenario con nueve ficheros de test. |
+| `Test/main/` | Un único escenario (`main`). |
 
 Qué toca del core: lee `roles`, `roles_access`, `roles_users`, `users` y `pages`; usa `PanelController`,
 `JoinModel`, `Where`, `DbQuery`, `Tools::settings`, `MenuManager` (como referencia de criterio) y `User::can()`.

@@ -36,5 +36,5 @@ base. El grupo `okopermisos` es de la API retirada y lo leen otros plugins: esta
 ## Al cambiarlo
 
 - Quien reutilice `PermisoEfectivo` **debe filtrar** `e.tiene_acceso = 1` o `e.cuantos_roles > 0`: sin eso cuenta también
-  las páginas que el usuario no tiene (`MenuDelUsuario::accesosDe()` y `PermisoEspecial::titularesDe()` lo hacen).
+  las páginas que el usuario no tiene (`MenuDelUsuario::accesosDe()` filtra `e.nick` y `e.cuantos_roles > 0`, para evaluar al admin solo por sus roles; `PermisoEspecial::titularesDe()` filtra `e.pagename` y `e.puede_escribir = 1`, que en una fila sin acceso es 0).
 - Los `Where` sobre estas vistas van cualificados (`e.nick`, `ra.codrole`).

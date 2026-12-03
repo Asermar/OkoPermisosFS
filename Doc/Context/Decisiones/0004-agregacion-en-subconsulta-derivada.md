@@ -10,7 +10,7 @@ Lo natural era agrupar en la consulta principal con `getGroupFields()`. Se hizo 
 
 ## Decisión
 
-Los flags se agregan en una subconsulta derivada (`getSQLFrom()`) y salen como columnas normales, filtrables con un `Where::eq`. Es el mismo patrón que, según el docblock, se usó en otro plugin del autor por otro motivo.
+Los flags se agregan en una subconsulta derivada (`getSQLFrom()`) y salen como columnas normales, filtrables con un `Where::eq`. Es el mismo patrón que, según el docblock, ya se usó en `BuscadorAcumulado` por otro motivo.
 
 El valor efectivo es el **más permisivo** (`MAX`) salvo `onlyownerdata`, que restringe (`MIN`). Filtrar antes de agrupar daría los usuarios con *algún* rol sin escritura aunque otro se la conceda.
 

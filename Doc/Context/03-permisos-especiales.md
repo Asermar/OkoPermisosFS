@@ -7,7 +7,7 @@ FacturaScripts** y tenerlo es tener `update` en ella.
 
 - **Declaración**: el plugin dueño crea un controlador que hereda de `Lib/PermisoEspecial` (la clase del plugin, no la de
   `Dinamic`) y pone el título como clave de traducción; opcionalmente `descripcion()`, `familia()` y `detalles()`.
-  Declara `OkoPermisos` en su `require`. La guía para terceros está en `Doc/Dev/registrar-un-permiso-especial.md`.
+  Dos vías de dependencia: obligatoria (`require = 'OkoPermisos'`, controladores en `Controller/`) u opcional (sin `require`; controladores en `Controller/OkoPermisos/`, que el core solo despliega con ese plugin activo desde la 2026.65, y un único punto que comprueba `Plugins::isEnabled()`). La guía para terceros está en `Doc/Dev/registrar-un-permiso-especial.md`.
 - **Dónde vive en `pages`**: bajo el menú `permisos-especiales` (`PermisoEspecial::MENU`, 20 caracteres como máximo por
   `pages.menu`) y con `showonmenu = false`. Eso la distingue de cualquier otra página: `instalados()` lista por él.
 - **Comprobación**: `exigir()` (avisa si niega), `puede()` (sin avisar), `motivo()` (el texto de la negativa) y `existe()`
