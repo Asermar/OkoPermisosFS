@@ -33,6 +33,7 @@ use Twig\TwigFunction;
  */
 class Init extends InitClass
 {
+    /** Registra la función Twig y el espacio de nombres del aviso de la API obsoleta `PermisosEspeciales`. */
     public function init(): void
     {
         // el aviso de la API retirada en el gestor de plugins: lo pinta Extension/View/MenuTemplate_HeadEnd.
@@ -42,10 +43,12 @@ class Init extends InitClass
         Html::addPath('OkoPermisosAviso', __DIR__ . '/View');
     }
 
+    /** No hace nada: el plugin no crea tablas ni ajustes que retirar. */
     public function uninstall(): void
     {
     }
 
+    /** No hace nada: el plugin no tiene migraciones. */
     public function update(): void
     {
     }

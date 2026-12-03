@@ -59,6 +59,7 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\NombreDePagina;
  */
 class ImpactoDeQuitar extends JoinModel
 {
+    /** Deja `codrole` y `pagina` vacíos. */
     public function clear(): void
     {
         parent::clear();
@@ -66,6 +67,11 @@ class ImpactoDeQuitar extends JoinModel
         $this->pagina = '';
     }
 
+    /**
+     * Los campos de la vista, con su expresión SQL.
+     *
+     * @return array<string, string>
+     */
     protected function getFields(): array
     {
         return [
@@ -88,11 +94,13 @@ class ImpactoDeQuitar extends JoinModel
         ];
     }
 
+    /** Los campos por los que se agrupa; `PermisoEfectivo` no los usa porque agrega dentro del `FROM`. */
     protected function getGroupFields(): string
     {
         return 'ra.codrole, ra.pagename, p.title, p.showonmenu';
     }
 
+    /** El `FROM` de la vista. */
     protected function getSQLFrom(): string
     {
         return 'roles_access ra'
@@ -105,6 +113,11 @@ class ImpactoDeQuitar extends JoinModel
             . '   ON otro.nick = ru.nick AND otro.pagename = ra.pagename AND otro.codrole <> ra.codrole';
     }
 
+    /**
+     * Las tablas que lee la vista.
+     *
+     * @return string[]
+     */
     protected function getTables(): array
     {
         return ['roles_access', 'roles_users', 'users', 'pages'];
