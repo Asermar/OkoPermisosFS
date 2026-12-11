@@ -26,7 +26,7 @@ Se escriben **sólo los grupos de usuarios no administradores** (`roles_users`),
 4. Nunca sobre el propio usuario. Con las guardas 2 y 3 ya no puede alcanzarse —quien pide es administrador, y un destino administrador se niega—, pero se mantiene, antes que la 3, para que el motivo que se da sea éste.
 5. Origen y destino existen y son distintos.
 
-**El mínimo del core sube a 2026.3** (decidido por Alexis): hasta la 2026.2, `Controller/Login.php` fija `fsNick`, `fsLogkey` y `fsLang` con `setcookie()` posicional y sin `SameSite`; desde la 2026.3, con `'samesite' => 'Lax'`. El token `multireqtoken` del core es débil (GHSA-jrgg-j699-qm3h), así que la defensa real contra un CSRF sobre esta escritura es que el navegador no mande la sesión en un POST desde otro sitio.
+**El mínimo del core es 2026.7** (decidido por Alexis). Hasta la 2026.65 el token `multireqtoken` es el `sha1` de una semilla adivinable (GHSA-jrgg-j699-qm3h); desde la 2026.7 se firma con `AppKey::sign` (`Lib/MultiRequestProtection.php`), y una petición forjada desde otro sitio no puede fabricarlo. Primero se fijó 2026.3, la primera que pone `SameSite=Lax` a las cookies de sesión, pero **no bastaba**: la cookie sólo se emite así al iniciar sesión, y una sesión abierta antes de actualizar el core conserva la cookie sin `SameSite` hasta que caduca (`cookies_expire`, un año por defecto). Con esa cookie, Firefox o Safari mandan la sesión en un POST de otro sitio, y la única barrera vuelve a ser el token. El token firmado cierra el hueco sea cual sea la cookie. **Con un core anterior a 2026.7 hay que quedarse en la 1.09**, que no escribe.
 
 La pestaña consulta las mismas guardas (`Lib/GruposDeUsuario`) para no enseñar botones que se negarían; la que cuenta es la del controlador.
 
