@@ -132,7 +132,8 @@ el punto a controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`.
   `MenuDelUsuario::especiales()` arma un nodo aparte, evaluado **por roles** (un admin, sin el flag),
   con «acceso sin efecto: no tiene el permiso» para el acceso sin `update`: ese acceso no da el permiso
   ni abre la hoja, que se abre con `AdminPermisos`.
-- **Lo que había antes y ya no**: registro en memoria desde `Init` (`PermisosEspeciales::registrar`), el
+- **Lo que había antes y ya no**: registro en memoria desde `Init` (`PermisosEspeciales::registrar`, cuyo
+  esqueleto obsoleto se retiró en la 2.0), el
   ajuste `okopermisos` con un rol por permiso y la pestaña que lo guardaba. Convertir ese ajuste en
   concesiones es cosa del plugin dueño —es quien sabe qué página corresponde a cada código viejo—, con
   una migración propia que lea `Tools::settings('okopermisos', <código>)`.

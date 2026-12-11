@@ -315,32 +315,20 @@ Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quita
 
 ## Obsoleto
 
-### `Lib/PermisosEspeciales` — el registro de permisos desde el `Init`
+### `Lib/PermisosEspeciales` — retirada en la 2.0
 
-- **Qué**: la API vieja de permisos especiales (`registrar()` en el `Init`, `puede()`, `exigir()`,
-  `motivo()`, `registrados()`, `rolDe()`, `plugin()`, `olvidar()` y la constante `AJUSTES`). Se retiró en
-  la 1.04, y un plugin que todavía la llamaba desde su `Init` tumbaba la instalación entera.
-- **Desde**: la 1.06. Conserva las firmas y ya no hace lo que hacía: `registrar()` no registra,
-  `registrados()` está vacío, `rolDe()` devuelve `''`, y `puede()`, `exigir()` y `motivo()` **niegan a
-  todos salvo al administrador**. Lo que protegía, mientras no se actualice el plugin que la usa,
-  sólo lo hace el administrador.
-- **Aviso**, nombrando el plugin que hay que actualizar, por dos vías:
-  - **en el gestor de plugins, siempre** que lo abra un usuario con sesión (`AdminPlugins` o `Updater`),
-    para poder corregirlo desde ahí. Lo pinta la vista `Extension/View/MenuTemplate_HeadEnd`, que sólo
-    llevan las páginas con menú: el login no, así que un anónimo no ve qué plugin está desactualizado.
-    Sale en pantalla y no se guarda en `logs`;
-  - **en el registro, una vez al día** por plugin, en el canal `okopermisos-obsoleto`. El día se recuerda
-    en `MyFiles/okopermisos-obsoleto.json`, que sólo se lee cuando alguien llama a esta API: un despliegue
-    o un `Cache::clear()` no lo repiten. Si el fichero no se puede escribir, el aviso se limita a uno por
-    hora con `Cache`, y el registro dice que el fichero no se puede escribir. Dos peticiones simultáneas
-    pueden avisar las dos el mismo día.
-- **Se retira**: la 1.10. El plazo era la 1.09, tres versiones después de la 1.06, que la reintroduce;
-  pero la 1.09 es un arreglo y no la retira: un arreglo no se mezcla con un cambio que puede romper a
-  otros plugins.
-- **La sustituye**: `Lib/PermisoEspecial`. Cada permiso pasa a ser un controlador que hereda de ella, y
-  el punto a controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`; ver «Permisos especiales en
-  un plugin». Las concesiones del diseño anterior —el ajuste `okopermisos`, un rol por código— las
-  convierte el plugin dueño con una migración propia.
+- **Qué era**: la API vieja de permisos especiales (`registrar()` en el `Init`, `puede()`, `exigir()`,
+  `motivo()`, `registrados()`, `rolDe()`, `plugin()`, `olvidar()` y la constante `AJUSTES`). Se quitó en la
+  1.04 y volvió en la 1.06 como esqueleto obsoleto: conservaba las firmas, negaba a todos salvo al
+  administrador y avisaba en el gestor de plugins y en el canal `okopermisos-obsoleto` del registro.
+- **Se retiró**: en la 2.0, con su aviso (la función Twig que registraba el `Init`, la vista
+  `OkoPermisosAvisoObsoletos` y el gancho `Extension/View/MenuTemplate_HeadEnd`). Estaba anunciada para la
+  1.10. Un plugin que todavía la llame desde su `Init` tumba la instalación con un
+  `Class "…\Lib\PermisosEspeciales" not found`: hay que actualizarlo **antes** de instalar la 2.0.
+- **La sustituye**: `Lib/PermisoEspecial`. Cada permiso es un controlador que hereda de ella, y el punto a
+  controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`; ver «Permisos especiales en un plugin».
+  Las concesiones del diseño anterior —el ajuste `okopermisos`, un rol por código— las convierte el plugin
+  dueño con una migración propia.
 
 ## Changelog
 

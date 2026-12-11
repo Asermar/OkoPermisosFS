@@ -24,5 +24,5 @@ se cita lo que cuenta el changelog del `README.md` y los comentarios del código
 - [`0003-la-hoja-se-abre-con-acceso-al-panel.md`](Decisiones/0003-la-hoja-se-abre-con-acceso-al-panel.md): quién ve la hoja de un permiso.
 - [`0004-agregacion-en-subconsulta-derivada.md`](Decisiones/0004-agregacion-en-subconsulta-derivada.md): por qué `PermisoEfectivo` agrega dentro del `FROM`.
 - [`0005-compatibilidad-con-postgresql.md`](Decisiones/0005-compatibilidad-con-postgresql.md): la 1.07 y `Lib/Motor`.
-- [`0006-api-retirada-como-esqueleto-obsoleto.md`](Decisiones/0006-api-retirada-como-esqueleto-obsoleto.md): `Lib/PermisosEspeciales` vuelve como esqueleto que niega y avisa.
+- [`0006-api-retirada-como-esqueleto-obsoleto.md`](Decisiones/0006-api-retirada-como-esqueleto-obsoleto.md): `Lib/PermisosEspeciales` volvió como esqueleto que niega y avisa; retirado en la 2.0.
 - [`0007-existe-lee-pages-con-el-page-del-core.md`](Decisiones/0007-existe-lee-pages-con-el-page-del-core.md): por qué `PermisoEspecial::existe()` sale de `pages` y sin `Dinamic`.

@@ -21,26 +21,18 @@
 
 namespace FacturaScripts\Plugins\OkoPermisos;
 
-use FacturaScripts\Core\Html;
 use FacturaScripts\Core\Template\InitClass;
-use FacturaScripts\Plugins\OkoPermisos\Lib\PermisosEspeciales;
-use Twig\TwigFunction;
 
 /**
  * **Este plugin no crea ni una tabla.** Lee `roles`, `roles_access`, `roles_users`, `users` y `pages`,
- * que son del core, y no escribe en ninguna. De ahí que no haya `Table/` ni migraciones: si algún día
- * aparecen, será porque dejó de ser de sólo lectura, y eso es otra decisión.
+ * que son del core. Lo único que escribe son los grupos de un usuario (`roles_users`), con la API del core y
+ * desde `OkoPermisosEscribirGrupos` (decisión 0008). De ahí que no haya `Table/` ni migraciones.
  */
 class Init extends InitClass
 {
-    /** Registra la función Twig y el espacio de nombres del aviso de la API obsoleta `PermisosEspeciales`. */
+    /** No hace nada: desde la 2.0 no hay aviso de la API retirada que registrar. */
     public function init(): void
     {
-        // el aviso de la API retirada en el gestor de plugins: lo pinta Extension/View/MenuTemplate_HeadEnd.
-        // El gancho sólo incluye la llamada si existe @OkoPermisosAviso, que se registra aquí con la función:
-        // en la petición que activa el plugin este Init no corre, y así no se pide una función que no existe.
-        Html::addFunction(new TwigFunction('okopermisosAvisarObsoletos', [PermisosEspeciales::class, 'avisarEnElGestor']));
-        Html::addPath('OkoPermisosAviso', __DIR__ . '/View');
     }
 
     /** No hace nada: el plugin no crea tablas ni ajustes que retirar. */

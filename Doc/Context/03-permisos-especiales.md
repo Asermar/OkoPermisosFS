@@ -28,7 +28,7 @@ FacturaScripts** y tenerlo es tener `update` en ella.
 
 Ver [0002](Decisiones/0002-un-permiso-especial-es-una-pagina.md), [0003](Decisiones/0003-la-hoja-se-abre-con-acceso-al-panel.md)
 y [0007](Decisiones/0007-existe-lee-pages-con-el-page-del-core.md). La API anterior (registro en memoria desde el `Init`) se
-retiró en la 1.04 y vuelve como esqueleto en la 1.06: [0006](Decisiones/0006-api-retirada-como-esqueleto-obsoleto.md).
+retiró en la 1.04, volvió como esqueleto en la 1.06 y se retiró del todo en la 2.0: [0006](Decisiones/0006-api-retirada-como-esqueleto-obsoleto.md).
 
 ## Al cambiarlo
 
