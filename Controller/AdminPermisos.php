@@ -33,11 +33,12 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\Motor;
 use FacturaScripts\Plugins\OkoPermisos\Lib\PermisoEspecial;
 
 /**
- * **Explica los permisos. No los cambia.**
+ * **Explica los permisos. El panel no los cambia.**
  *
  * Decidido así a propósito (ago-2026): la poda se hace con el panel de roles del core, que funciona, y
- * una pantalla que escriba permisos puede dejar a su dueño fuera de su propia instalación. Si algún
- * día actúa, será sobre esto ya rodado.
+ * una pantalla que escriba permisos puede dejar a su dueño fuera de su propia instalación. La única
+ * excepción, los grupos de un usuario, vive fuera de este panel: en `OkoPermisosEscribirGrupos`, al que
+ * envían los botones de «Comparar usuarios» (decisión 0008).
  *
  * Tres preguntas, y ninguna la responde el core hoy:
  *

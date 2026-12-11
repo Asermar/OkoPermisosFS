@@ -26,3 +26,4 @@ se cita lo que cuenta el changelog del `README.md` y los comentarios del código
 - [`0005-compatibilidad-con-postgresql.md`](Decisiones/0005-compatibilidad-con-postgresql.md): la 1.07 y `Lib/Motor`.
 - [`0006-api-retirada-como-esqueleto-obsoleto.md`](Decisiones/0006-api-retirada-como-esqueleto-obsoleto.md): `Lib/PermisosEspeciales` volvió como esqueleto que niega y avisa; retirado en la 2.0.
 - [`0007-existe-lee-pages-con-el-page-del-core.md`](Decisiones/0007-existe-lee-pages-con-el-page-del-core.md): por qué `PermisoEspecial::existe()` sale de `pages` y sin `Dinamic`.
+- [`0008-escribe-los-grupos-de-un-usuario.md`](Decisiones/0008-escribe-los-grupos-de-un-usuario.md): la excepción a la 0001: los grupos de un usuario no administrador se escriben desde un controlador aparte, con cinco guardas.

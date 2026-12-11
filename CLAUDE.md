@@ -1,8 +1,8 @@
 # OkoPermisos — guía para Claude Code
 
-Plugin de **FacturaScripts** que **explica** los permisos y no los cambia: el cruce usuario × página
-con los roles que lo conceden, qué se pierde de verdad al quitar un acceso, y el menú de un usuario
-tal como lo vería. Qué hace y por qué, en el `README.md`; aquí lo que hace falta para **tocarlo**.
+Plugin de **FacturaScripts** que **explica** los permisos: el cruce usuario × página con los roles que
+lo conceden, qué se pierde de verdad al quitar un acceso, y el menú de un usuario tal como lo vería. Lo
+único que escribe son los grupos de un usuario no administrador, para darle los mismos que a otro. Qué hace y por qué, en el `README.md`; aquí lo que hace falta para **tocarlo**.
 
 ## Lo que hay que saber antes de escribir una línea
 
@@ -13,9 +13,23 @@ tal como lo vería. Qué hace y por qué, en el `README.md`; aquí lo que hace f
   llevó a buscar restricciones inexistentes en el core cuando lo que faltaba era el acceso a la ficha.
 - **`RoleAccess::clear()` pone `allowexport` e `allowimport` a `true`.** Un acceso creado sin tocarlos
   deja sacar los datos aunque no deje modificarlos.
-- **Nada aquí escribe permisos**, a propósito: la poda se hace con el panel de roles del core. Una
+- **El panel no escribe permisos**, a propósito: la poda se hace con el panel de roles del core. Una
   pantalla que escriba puede dejar a su dueño fuera de su instalación. Tampoco los especiales: se
   conceden en la ficha del rol, como cualquier página.
+- **La única excepción son los grupos de un usuario** (`Doc/Context/Decisiones/0008`): clonar, completar,
+  añadir uno, o crear un usuario a partir de otro, desde la pestaña «Comparar usuarios». **Toda** esa
+  escritura vive en `Controller/OkoPermisosEscribirGrupos.php`, nunca en `AdminPermisos`, y sólo con
+  `User::addRole()`/`removeRole()`/`save()` del core, en transacción. Sus guardas (token, sólo admin,
+  origen y destino existen y son distintos, no uno mismo, ningún admin) van ahí antes de escribir; la
+  pestaña las consulta en `Lib/GruposDeUsuario` sólo para no pintar botones que se negarían.
+- **El escritor hereda de `Core\Base\Controller`, no de `Template\Controller`**: éste valida el token sin
+  el nick en la semilla de `MultiRequestProtection`, y el `formToken()` de la pestaña lo lleva
+  (`Base\Controller::privateCore`), así que no valdría.
+- **El core no conserva los mensajes tras un `redirect()`.** Por eso el escritor vuelve al instante con
+  `?resultado=` de la lista cerrada `AdminPermisos::RESULTADOS` si sale bien, y si falla pinta los
+  mensajes y vuelve con `Refresh` a los 5 s, como `SendMail`.
+- **La guarda «no uno mismo» no puede dispararse sola**: quien escribe es admin y un destino admin ya se
+  niega. Va antes que la de admin para que el mensaje sea el suyo, y su test mira el mensaje, no la base.
 - **Quién ABRE el panel lo decide el sistema de permisos de FacturaScripts**, como con cualquier otra
   página: se concede por rol. Es el diseño, no un descuido —decisión de Alexis: el panel va dentro del
   sistema de permisos de FS, y cómo se maneja es cosa de los administradores—. **No le pongas un
@@ -238,9 +252,12 @@ la página sin acceso, el admin, y que la Vista del menú no cuente lo que no ti
 el **orden** del árbol y el destino del botón, `PermisosEspecialesTest` los permisos especiales
 —`update` sí/no, admin, no instalado, sin sesión, fuera de todo menú, la puerta de la hoja, el mensaje,
 efectivos e impacto, el nodo de la Vista del menú, `existe()`, las cuatro formas de nombrar un permiso
-y que todo vale sin `Dinamic`—, y `AdminPermisosTest` el **panel**: sus siete entradas activas y en
+y que todo vale sin `Dinamic`—, y `AdminPermisosTest` el **panel**: sus ocho entradas activas y en
 orden, el filtro «Tiene acceso» que arranca en «sí», la búsqueda y los filtros dentro de una pestaña y el
-destino de las filas.
+destino de las filas. `GruposDeUsuarioTest` prueba la comparación y la escritura de grupos por el camino
+real (`privateCore` con token): clonar, completar, añadir, usuario nuevo (los siete campos, el grupo por
+defecto), cada guarda violada sin escribir nada, el token reutilizado y la transacción; once mutaciones
+dirigidas, una por guarda más el rollback y el grupo por defecto, caen todas.
 
 - **`PuntosDeExtensionTest` prueba los huecos con un plugin sonda.** Twig no deja redefinir
   `getIncludeViews` (`StagingExtension::addFunction` lanza «already registered»), así que un hueco sólo
@@ -306,8 +323,8 @@ administradores sean sólo uno y ningún acceso siga concedido «por si acaso».
 - ¿Se **publica el árbol de un admin** en verde, o se sigue avisando de que no describe lo que ve? Hoy
   avisa y muestra lo que le quedaría **sin** el flag, que es lo útil para la poda, pero se lee raro.
 - niebla: si esta pantalla debería poder **proponer** la poda —listar los accesos redundantes de un rol
-  como una sola sugerencia— sin llegar a escribirla. Roza el «no escribe permisos» de arriba, que es
-  deliberado; la línea exacta no está enunciada.
+  como una sola sugerencia— sin llegar a escribirla. Roza el «el panel no escribe permisos» de arriba, que
+  es deliberado; la línea exacta no está enunciada.
 
 ### Fuera de alcance
 
@@ -315,7 +332,8 @@ administradores sean sólo uno y ningún acceso siga concedido «por si acaso».
   del menú `permisos-especiales` —o la general— en las Reglas de un rol los concede todos a la vez, igual
   que marcar el menú de Contabilidad concede todo Contabilidad. Es el comportamiento esperado de
   FacturaScripts y no se cambia (Alexis, 15-oct-2026).
-- **Escribir permisos.** Decidido: la limpieza se hace en el panel de roles del core.
+- **Escribir accesos de grupos (`roles_access`)** o cualquier cosa que no sean los grupos de un usuario.
+  Decidido: la limpieza se hace en el panel de roles del core (0001; la excepción de los grupos, 0008).
 - **Un botón «Conceder» en OkoPermisos.** Un permiso especial se concede en la ficha del rol, como
   cualquier página; esta pantalla no escribe permisos.
 - **La matriz usuarios × permisos especiales.** Con decenas de permisos no se puede usar; «quién tiene

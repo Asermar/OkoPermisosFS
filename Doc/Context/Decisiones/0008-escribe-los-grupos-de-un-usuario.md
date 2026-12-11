@@ -1,0 +1,39 @@
+# 0008. Excepción a la 0001: se escriben los grupos de un usuario no administrador
+
+- Fecha: 2.0, 2026-12-11
+- Commits: los de la rama `feature/2.0-escribir-grupos`
+- Estado: vigente
+
+## Contexto
+
+Dar de alta en una instalación un usuario con los mismos permisos que otro obligaba a abrir las dos fichas, comparar los grupos a ojo y copiarlos uno a uno en la del core. La 0001 decía que el plugin no escribe, por un motivo concreto: una pantalla que escribe permisos puede dejar a su dueño fuera de su propia instalación. Alexis decidió (11-dic-2026) abrir una excepción acotada que conserve ese motivo.
+
+## Decisión
+
+Se escriben **sólo los grupos de usuarios no administradores** (`roles_users`), y sólo desde un sitio:
+
+- La pestaña «Comparar usuarios» de `AdminPermisos` **sigue siendo de lectura**: compara por GET y sus botones envían a otro controlador. El panel conserva `noEscribe()` en sus tres acciones.
+- `OkoPermisosEscribirGrupos`, sin entrada en el menú, es **el único fichero del plugin que escribe**. Clona (el destino queda con exactamente los grupos del origen), completa (añade los que faltan), añade uno, o crea un usuario nuevo a partir de otro.
+- Los grupos se tocan sólo con la API del core (`User::getRoles()`, `addRole()`, `removeRole()`), y el usuario nuevo se crea con el `save()` del core, que valida nick, email y contraseña. Criterio de Alexis: mantenerse tan cerca como sea posible del funcionamiento del core.
+- Las varias escrituras de una acción van en una transacción: o quedan todas o ninguna.
+- No se escriben accesos de grupos (`roles_access`) ni ninguna otra cosa.
+
+**Las guardas que sostienen el motivo de la 0001**, todas en el controlador que escribe y antes de cualquier escritura (decididas por Alexis):
+
+1. El token del formulario, en cada acción.
+2. Sólo un administrador ejecuta.
+3. Ni el origen ni el destino pueden ser administradores: el flag no viene de grupos y un administrador no se clona.
+4. Nunca sobre el propio usuario. Con las guardas 2 y 3 ya no puede alcanzarse —quien pide es administrador, y un destino administrador se niega—, pero se mantiene, antes que la 3, para que el motivo que se da sea éste.
+5. Origen y destino existen y son distintos.
+
+La pestaña consulta las mismas guardas (`Lib/GruposDeUsuario`) para no enseñar botones que se negarían; la que cuenta es la del controlador.
+
+Del usuario nuevo se copian del origen nivel, empresa, almacén, serie, agente, página de inicio e idioma; nunca contraseña, 2FA, `logkey`, datos de sesión ni `admin`. Si el origen tiene grupos, el nuevo queda con exactamente los suyos, también quitando el grupo por defecto de Ajustes que el core pone en `User::saveInsert()`; si no tiene ninguno, se deja lo que hizo el core. Un nick que ya existe se rechaza: `save()` lo actualizaría.
+
+**La vuelta a la pestaña es mixta**, porque el core no conserva los mensajes tras una redirección: si sale bien, vuelve al instante con `?resultado=` de una lista cerrada que la pestaña traduce, como el `save-ok` de `PanelController`; si falla, pinta los mensajes —también los del core— y vuelve sola, como `SendMail`. Esto lo decidió el asistente del plugin, con el criterio de Alexis de estar lo más cerca posible del core; se descartó un aviso diferido guardado en `Cache`, que es un mecanismo que el core no tiene.
+
+## Consecuencias
+
+- Quien tenga acceso al panel **ve** la comparación de cualquier par de usuarios, como ya veía usuarios y roles (0001); escribir sigue reservado al administrador.
+- `OkoPermisosEscribirGrupos` es una página más de `pages` (menú `admin`, fuera del menú). Concederla por rol no da nada: la guarda de administrador se comprueba dentro.
+- Una acción de escritura nueva va en ese controlador, con sus guardas; no en `AdminPermisos`.

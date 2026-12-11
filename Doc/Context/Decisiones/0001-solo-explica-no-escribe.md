@@ -2,7 +2,7 @@
 
 - Fecha: la decisión de no escribir es anterior a este repositorio (docblock de `AdminPermisos`, «ago-2026»); el cierre de las acciones de escritura, de la 1.05 (changelog del README)
 - Commits: ninguno en este repositorio; está en el estado de `a55d619`
-- Estado: vigente
+- Estado: vigente para `AdminPermisos`; desde la 2.0 tiene una excepción acotada, los grupos de un usuario no administrador: ver [0008](0008-escribe-los-grupos-de-un-usuario.md)
 
 ## Contexto
 
@@ -16,6 +16,6 @@ El acceso al panel se concede por rol, como cualquier página, y **no** se restr
 
 ## Consecuencias
 
-- Una pestaña nueva con formulario no puede escribir sin cambiar estas tres acciones y justificarlo.
+- Una pestaña nueva con formulario no puede escribir sin cambiar estas tres acciones y justificarlo. La única escritura del plugin, la de los grupos de un usuario, vive fuera del panel, en `OkoPermisosEscribirGrupos` ([0008](0008-escribe-los-grupos-de-un-usuario.md)).
 - Quien conceda acceso al panel decide quién ve emails y roles de todos.
 - «Proponer» la poda sin escribirla está sin enunciar (niebla en la Frontera de `CLAUDE.md`).
