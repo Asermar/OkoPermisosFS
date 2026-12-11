@@ -38,7 +38,7 @@
     "okopermisos-grupos-creado": "Usuario creado con los grupos del origen.",
     "okopermisos-grupos-elige": "Elige un usuario de origen y uno de destino para comparar sus grupos.",
     "okopermisos-grupos-escribir": "Grupos de un usuario",
-    "okopermisos-grupos-falta-contrasena": "Falta la contraseña del usuario nuevo.",
+    "okopermisos-grupos-falta-contrasena": "Falta la contraseña del usuario nuevo o su repetición.",
     "okopermisos-grupos-iguales": "Los dos usuarios tienen los mismos grupos.",
     "okopermisos-grupos-le-falta": "le falta al destino",
     "okopermisos-grupos-le-sobra": "no lo tiene el origen",

@@ -349,6 +349,28 @@ final class GruposDeUsuarioTest extends TestCase
         $this->assertSame($antes, $this->huella(), 'se creó o se pisó un usuario');
     }
 
+    /**
+     * @description
+     * **Sin la repetición de la contraseña no se intenta crear**: `User::test()` sólo valida la contraseña si
+     * llegan las dos, así que con `newPassword2` vacía —un POST forzado, el modal la exige— el core dejaría la
+     * contraseña nula y fallaría en el INSERT con un error de base de datos. Se avisa antes y no se escribe.
+     */
+    public function testUsuarioNuevoSinRepetirLaContrasenaNoSeIntenta(): void
+    {
+        [$origen] = $this->parConGrupos(['okogrprola'], []);
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+        $antes = $this->huella();
+
+        MiniLog::clear();
+        $this->escribir($admin, ['action' => 'nuevo', 'origen' => $origen->nick, 'nick' => 'okogrpnuevo1',
+            'email' => 'okogrpnuevo1@okopermisos.test', 'newPassword' => 'okopermisos-nuevo1', 'newPassword2' => '']);
+
+        $this->assertContains('okopermisos-grupos-falta-contrasena', $this->mensajes());
+        $errores = array_filter(MiniLog::read(), static fn (array $m): bool => in_array($m['level'], ['critical', 'error'], true));
+        $this->assertSame([], array_values($errores), 'llegó a la base de datos');
+        $this->assertSame($antes, $this->huella(), 'se escribió algo');
+    }
+
     /** Un rol con acceso a una página, para que la petición de un no admin llegue más allá del kernel. */
     private function darAcceso(User $usuario, string $pagina): void
     {

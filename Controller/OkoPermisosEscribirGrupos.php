@@ -243,9 +243,11 @@ class OkoPermisosEscribirGrupos extends Controller
             return '';
         }
 
-        // sin contraseña el core no se queja hasta el INSERT, y entonces lo hace con un error de base de datos
+        // `User::test()` sólo valida la contraseña si llegan las DOS: con una vacía se salta la validación, la
+        // contraseña queda nula y el core no se queja hasta el INSERT, con un error de base de datos
         $contrasena = (string)$this->request->input('newPassword', '');
-        if ('' === $contrasena) {
+        $repetida = (string)$this->request->input('newPassword2', '');
+        if ('' === $contrasena || '' === $repetida) {
             Tools::log()->warning('okopermisos-grupos-falta-contrasena');
             return '';
         }
@@ -254,7 +256,7 @@ class OkoPermisosEscribirGrupos extends Controller
         $nuevo->nick = $nick;
         $nuevo->email = (string)$this->request->input('email', '');
         $nuevo->newPassword = $contrasena;
-        $nuevo->newPassword2 = (string)$this->request->input('newPassword2', '');
+        $nuevo->newPassword2 = $repetida;
         $nuevo->admin = false;
         foreach (['level', 'idempresa', 'codalmacen', 'codserie', 'codagente', 'homepage', 'langcode'] as $campo) {
             $nuevo->{$campo} = $origen->{$campo};
