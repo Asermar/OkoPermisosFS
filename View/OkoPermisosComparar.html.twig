@@ -46,6 +46,14 @@
                             {% endfor %}
                         </select>
                     </div>
+                    <div class="col-md-4">
+                        {% if origen and fsc.impedimentoNuevo is empty %}
+                            <button type="button" class="btn btn-outline-success" data-bs-toggle="modal"
+                                    data-bs-target="#okopermisosModalNuevo">
+                                <i class="fa-solid fa-user-plus fa-fw"></i> {{ trans('okopermisos-grupos-nuevo') }}
+                            </button>
+                        {% endif %}
+                    </div>
                 </div>
             </form>
         </div>
@@ -178,3 +186,41 @@
     {% endif %}
 {% endif %}
 
+{% if origen and fsc.impedimentoNuevo is empty %}
+    <div class="modal fade" id="okopermisosModalNuevo" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form method="post" action="{{ escribir }}" class="modal-content">
+                {{ formToken() }}
+                <input type="hidden" name="action" value="nuevo"/>
+                <input type="hidden" name="origen" value="{{ origen }}"/>
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ trans('okopermisos-grupos-nuevo') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>{{ trans('okopermisos-grupos-nuevo-explica', {'%origen%': origen}) }}</p>
+                    <div class="mb-2">
+                        <label class="form-label mb-1">{{ trans('nick') }}</label>
+                        <input type="text" name="nick" class="form-control" required maxlength="50" autocomplete="off"/>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label mb-1">{{ trans('email') }}</label>
+                        <input type="email" name="email" class="form-control" autocomplete="off"/>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label mb-1">{{ trans('new-password') }}</label>
+                        <input type="password" name="newPassword" class="form-control" required autocomplete="new-password"/>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label mb-1">{{ trans('repeat-new-password') }}</label>
+                        <input type="password" name="newPassword2" class="form-control" required autocomplete="new-password"/>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ trans('cancel') }}</button>
+                    <button type="submit" class="btn btn-success">{{ trans('okopermisos-grupos-nuevo') }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endif %}

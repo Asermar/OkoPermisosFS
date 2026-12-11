@@ -110,6 +110,22 @@ class GruposDeUsuario
         return $quien->admin ? '' : 'okopermisos-grupos-solo-admin';
     }
 
+    /**
+     * Para el usuario nuevo a partir de otro: sólo cuenta el origen, que tiene que existir y no ser
+     * administrador. El destino aún no existe.
+     */
+    public static function impedimentoParaNuevo(?User $origen, User $quien): string
+    {
+        if (null === $origen) {
+            return 'okopermisos-grupos-no-existe';
+        }
+        if ($origen->admin) {
+            return 'okopermisos-grupos-admin';
+        }
+
+        return self::impedimentoDeQuien($quien);
+    }
+
     /** El usuario de ese nick, o `null` si no existe o el nick está vacío. */
     public static function usuario(string $nick): ?User
     {

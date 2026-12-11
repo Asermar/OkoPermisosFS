@@ -77,7 +77,7 @@ final class GruposDeUsuarioTest extends TestCase
      * @description
      * **Cada guarda, violada, deja todo como estaba**, y avisa con su motivo. Una por línea: token ausente,
      * token reutilizado, quien pide no es admin, origen admin, destino admin, destino = uno mismo, origen =
-     * destino, usuario inexistente.
+     * destino, usuario inexistente; y las del usuario nuevo.
      */
     public function testCadaGuardaNoEscribeNada(): void
     {
@@ -87,6 +87,8 @@ final class GruposDeUsuarioTest extends TestCase
         $normal = $this->nuevoUsuario('okogrpnormal1', false);
         $this->darAcceso($normal, 'OkoPermisosEscribirGrupos');
         $clonar = ['action' => 'clonar', 'origen' => $origen->nick, 'destino' => $destino->nick];
+        $nuevo = ['action' => 'nuevo', 'origen' => $origen->nick, 'nick' => 'okogrpnuevo1',
+            'newPassword' => 'okopermisos-nuevo1', 'newPassword2' => 'okopermisos-nuevo1'];
 
         $casos = [
             'token ausente' => [$admin, $clonar, 'invalid-request', false],
@@ -98,6 +100,9 @@ final class GruposDeUsuarioTest extends TestCase
             'origen inexistente' => [$admin, ['origen' => 'okogrpnoexiste9'] + $clonar, 'okopermisos-grupos-no-existe', true],
             'destino inexistente' => [$admin, ['destino' => 'okogrpnoexiste9'] + $clonar, 'okopermisos-grupos-no-existe', true],
             'acción desconocida' => [$admin, ['action' => 'borrar'] + $clonar, 'okopermisos-grupos-accion-desconocida', true],
+            'nuevo: no admin' => [$normal, $nuevo, 'okopermisos-grupos-solo-admin', true],
+            'nuevo: origen admin' => [$admin, ['origen' => $admin2->nick] + $nuevo, 'okopermisos-grupos-admin', true],
+            'nuevo: origen inexistente' => [$admin, ['origen' => 'okogrpnoexiste9'] + $nuevo, 'okopermisos-grupos-no-existe', true],
         ];
 
         $antes = $this->huella();
@@ -207,6 +212,7 @@ final class GruposDeUsuarioTest extends TestCase
 
         $panel = $this->panel($normal, ['activetab' => 'CompararUsuarios', 'origen' => $origen->nick, 'destino' => $destino->nick]);
         $this->assertSame('okopermisos-grupos-solo-admin', $panel->impedimento);
+        $this->assertSame('okopermisos-grupos-solo-admin', $panel->impedimentoNuevo);
 
         $panel = $this->panel($admin, ['activetab' => 'CompararUsuarios', 'origen' => $admin->nick, 'destino' => $destino->nick]);
         $this->assertSame('okopermisos-grupos-admin', $panel->impedimento);
@@ -261,6 +267,86 @@ final class GruposDeUsuarioTest extends TestCase
         $this->escribir($admin, ['codrole' => 'okogrprolb'] + $post, false);
         $this->assertSame(['okogrprola'], GruposDeUsuario::codigos($destino), 'el token reutilizado escribió');
         $this->assertContains('duplicated-request', $this->mensajes());
+    }
+
+    /**
+     * @description
+     * **El usuario nuevo copia los siete campos y nada más**: ni `admin`, ni la contraseña, ni el email del
+     * origen. Y queda con exactamente los grupos del origen, **sin** el grupo por defecto de Ajustes que el
+     * core le pone al crearlo si el origen no lo tiene.
+     */
+    public function testUsuarioNuevoCopiaLoSuyoYNoElGrupoPorDefecto(): void
+    {
+        [$origen] = $this->parConGrupos(['okogrprola', 'okogrprolb'], []);
+        $this->nuevoRol('okogrpdefecto');
+        Tools::settingsSet('default', 'codrole', 'okogrpdefecto');
+        $origen->level = 7;
+        $origen->homepage = 'AdminPermisos';
+        $origen->langcode = 'es_ES';
+        $this->assertTrue($origen->save());
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+
+        [, $respuesta] = $this->escribir($admin, ['action' => 'nuevo', 'origen' => $origen->nick, 'nick' => 'okogrpnuevo1',
+            'email' => 'okogrpnuevo1@okopermisos.test', 'newPassword' => 'okopermisos-nuevo1', 'newPassword2' => 'okopermisos-nuevo1']);
+
+        $nuevo = GruposDeUsuario::usuario('okogrpnuevo1');
+        $this->assertNotNull($nuevo, 'no se creó el usuario');
+        foreach (['level', 'idempresa', 'codalmacen', 'codserie', 'codagente', 'homepage', 'langcode'] as $campo) {
+            $this->assertSame($origen->{$campo}, $nuevo->{$campo}, $campo);
+        }
+        $this->assertFalse((bool)$nuevo->admin);
+        $this->assertSame('okogrpnuevo1@okopermisos.test', $nuevo->email);
+        $this->assertNotSame($origen->password, $nuevo->password);
+        $this->assertTrue(password_verify('okopermisos-nuevo1', $nuevo->password));
+        $this->assertSame(['okogrprola', 'okogrprolb'], GruposDeUsuario::codigos($nuevo),
+            'el nuevo tiene que quedar sin el grupo por defecto que el origen no tiene');
+        $this->assertStringEndsWith('origen=okogrporigen1&destino=okogrpnuevo1&resultado=creado', $respuesta->headers->get('Refresh'));
+    }
+
+    /**
+     * @description
+     * **Con un origen sin grupos, el nuevo queda como lo deja el core**: con el grupo por defecto de Ajustes.
+     */
+    public function testUsuarioNuevoDeOrigenSinGruposQuedaComoElCore(): void
+    {
+        [$origen] = $this->parConGrupos([], []);
+        $this->nuevoRol('okogrpdefecto');
+        Tools::settingsSet('default', 'codrole', 'okogrpdefecto');
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+
+        $this->escribir($admin, ['action' => 'nuevo', 'origen' => $origen->nick, 'nick' => 'okogrpnuevo1',
+            'email' => 'okogrpnuevo1@okopermisos.test', 'newPassword' => 'okopermisos-nuevo1', 'newPassword2' => 'okopermisos-nuevo1']);
+
+        $nuevo = GruposDeUsuario::usuario('okogrpnuevo1');
+        $this->assertNotNull($nuevo, 'no se creó el usuario');
+        $this->assertSame(['okogrpdefecto'], GruposDeUsuario::codigos($nuevo));
+    }
+
+    /**
+     * @description
+     * **Un usuario nuevo que el core no deja crear no se crea, y se dice por qué**: la contraseña débil la
+     * rechaza `User::test()`, y la página del fallo se pinta con ese mensaje y vuelve sola a la pestaña. Un
+     * nick que ya existe no se pisa: `save()` lo actualizaría.
+     */
+    public function testUsuarioNuevoQueElCoreRechazaNoSeCrea(): void
+    {
+        [$origen] = $this->parConGrupos(['okogrprola'], []);
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+        $otro = $this->nuevoUsuario('okogrpotro1', false);
+        $antes = $this->huella();
+
+        MiniLog::clear();
+        [$controlador, $respuesta] = $this->escribir($admin, ['action' => 'nuevo', 'origen' => $origen->nick,
+            'nick' => 'okogrpnuevo1', 'newPassword' => 'corta', 'newPassword2' => 'corta']);
+        $this->assertContains('weak-password', $this->mensajes());
+        $this->assertSame('5; AdminPermisos?activetab=CompararUsuarios&origen=okogrporigen1&destino=', $respuesta->headers->get('Refresh'));
+        $this->assertSame('OkoPermisosEscribirGrupos.html.twig', $controlador->getTemplate(), 'el fallo se pinta');
+
+        foreach ([[$otro->nick, 'okopermisos-pisa1'], ['okogrpnuevo2', '']] as [$nick, $contrasena]) {
+            $this->escribir($admin, ['action' => 'nuevo', 'origen' => $origen->nick, 'nick' => $nick,
+                'newPassword' => $contrasena, 'newPassword2' => $contrasena]);
+        }
+        $this->assertSame($antes, $this->huella(), 'se creó o se pisó un usuario');
     }
 
     /** Un rol con acceso a una página, para que la petición de un no admin llegue más allá del kernel. */

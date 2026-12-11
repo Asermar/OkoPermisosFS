@@ -70,6 +70,7 @@ class AdminPermisos extends PanelController
         'anadido' => 'okopermisos-grupos-anadido',
         'clonado' => 'okopermisos-grupos-clonado',
         'completado' => 'okopermisos-grupos-completado',
+        'creado' => 'okopermisos-grupos-creado',
     ];
 
     /**
@@ -86,6 +87,9 @@ class AdminPermisos extends PanelController
 
     /** @var string por qué no se pueden copiar los grupos (clave de traducción); vacío si se puede */
     public string $impedimento = '';
+
+    /** @var string por qué no se puede crear un usuario a partir del origen; vacío si se puede */
+    public string $impedimentoNuevo = '';
 
     /** @var string el nick de origen de «Comparar usuarios»; vacío si no hay uno o no existe */
     public string $origenElegido = '';
@@ -589,6 +593,7 @@ class AdminPermisos extends PanelController
         $this->origenElegido = null === $origen ? '' : (string)$origen->nick;
         $this->destinoElegido = null === $destino ? '' : (string)$destino->nick;
 
+        $this->impedimentoNuevo = GruposDeUsuario::impedimentoParaNuevo($origen, $this->user);
         $this->impedimento = GruposDeUsuario::impedimento($origen, $destino, $this->user);
         if (null !== $origen && null !== $destino) {
             $this->comparacion = GruposDeUsuario::diferencia($origen, $destino);

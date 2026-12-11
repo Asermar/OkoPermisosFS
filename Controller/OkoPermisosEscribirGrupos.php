@@ -35,6 +35,7 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\GruposDeUsuario;
  * - **Clonar**: el destino queda con exactamente los grupos del origen.
  * - **Completar**: añade al destino los grupos del origen que le faltan; no quita nada.
  * - **Añadir**: un grupo del origen que le falta al destino.
+ * - **Usuario nuevo a partir de otro**: lo crea con el `save()` del core y le deja los grupos del origen.
  *
  * ## Las guardas, todas aquí y antes de cualquier escritura
  *
@@ -189,6 +190,9 @@ class OkoPermisosEscribirGrupos extends Controller
             case 'completar':
                 return $this->copiar($accion, $origen, $destino);
 
+            case 'nuevo':
+                return $this->nuevo($origen);
+
             default:
                 Tools::log()->warning('okopermisos-grupos-accion-desconocida');
                 return '';
@@ -213,4 +217,67 @@ class OkoPermisosEscribirGrupos extends Controller
         return false;
     }
 
+    /**
+     * Crea un usuario a partir de otro: nick, email y contraseña del formulario, y del origen lo que
+     * describe cómo trabaja. Nunca la contraseña, el 2FA, la `logkey`, la sesión ni el flag `admin`.
+     *
+     * Se crea con el `save()` del core, que valida nick, email y contraseña y le pone el grupo por defecto
+     * de Ajustes. Después, si el origen tiene grupos, el nuevo queda con **exactamente** los suyos —también
+     * quitando ese grupo por defecto si el origen no lo tiene—; si no tiene ninguno, se deja lo del core.
+     *
+     * @return string `creado`, o vacío si no se hizo
+     */
+    protected function nuevo(string $nickOrigen): string
+    {
+        $origen = GruposDeUsuario::usuario($nickOrigen);
+        $impedimento = GruposDeUsuario::impedimentoParaNuevo($origen, $this->user);
+        if ('' !== $impedimento) {
+            Tools::log()->warning($impedimento);
+            return '';
+        }
+
+        // `save()` de un nick que ya existe lo ACTUALIZARÍA: se pisaría ese usuario
+        $nick = trim((string)$this->request->input('nick', ''));
+        if (null !== GruposDeUsuario::usuario($nick)) {
+            Tools::log()->warning('duplicate-record');
+            return '';
+        }
+
+        // sin contraseña el core no se queja hasta el INSERT, y entonces lo hace con un error de base de datos
+        $contrasena = (string)$this->request->input('newPassword', '');
+        if ('' === $contrasena) {
+            Tools::log()->warning('okopermisos-grupos-falta-contrasena');
+            return '';
+        }
+
+        $nuevo = new User();
+        $nuevo->nick = $nick;
+        $nuevo->email = (string)$this->request->input('email', '');
+        $nuevo->newPassword = $contrasena;
+        $nuevo->newPassword2 = (string)$this->request->input('newPassword2', '');
+        $nuevo->admin = false;
+        foreach (['level', 'idempresa', 'codalmacen', 'codserie', 'codagente', 'homepage', 'langcode'] as $campo) {
+            $nuevo->{$campo} = $origen->{$campo};
+        }
+
+        $grupos = GruposDeUsuario::codigos($origen);
+        $hecho = $this->enTransaccion(function () use ($nuevo, $origen, $grupos): bool {
+            if (false === $nuevo->save()) {
+                return false;
+            }
+            if (empty($grupos)) {
+                return true;
+            }
+
+            $diferencia = GruposDeUsuario::diferencia($origen, $nuevo);
+            return $this->aplicar($nuevo, $diferencia['faltan'], $diferencia['sobran']);
+        });
+        if (false === $hecho) {
+            return '';
+        }
+
+        $this->volver = 'AdminPermisos?activetab=CompararUsuarios&origen=' . rawurlencode($nickOrigen)
+            . '&destino=' . rawurlencode($nuevo->nick);
+        return 'creado';
+    }
 }
