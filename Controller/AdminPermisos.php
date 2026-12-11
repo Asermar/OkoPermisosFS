@@ -28,6 +28,7 @@ use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\Role;
 use FacturaScripts\Dinamic\Model\User;
 use FacturaScripts\Plugins\OkoPermisos\Lib\MenuDelUsuario;
+use FacturaScripts\Plugins\OkoPermisos\Lib\GruposDeUsuario;
 use FacturaScripts\Plugins\OkoPermisos\Lib\Motor;
 use FacturaScripts\Plugins\OkoPermisos\Lib\PermisoEspecial;
 
@@ -61,6 +62,24 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\PermisoEspecial;
  */
 class AdminPermisos extends PanelController
 {
+    /**
+     * @var array{origen: string[], destino: string[], faltan: string[], sobran: string[]}|array{} la comparación
+     * de la pestaña «Comparar usuarios»; vacía si falta uno de los dos
+     */
+    public array $comparacion = [];
+
+    /** @var array<string, string> la descripción de cada grupo, por código, para pintar la comparación */
+    public array $descripciones = [];
+
+    /** @var string el nick de destino de «Comparar usuarios»; vacío si no hay uno o no existe */
+    public string $destinoElegido = '';
+
+    /** @var string por qué no se pueden copiar los grupos (clave de traducción); vacío si se puede */
+    public string $impedimento = '';
+
+    /** @var string el nick de origen de «Comparar usuarios»; vacío si no hay uno o no existe */
+    public string $origenElegido = '';
+
     /** @var array<string, mixed> el árbol de la vista del menú */
     public array $arbol = [];
 
@@ -124,6 +143,7 @@ class AdminPermisos extends PanelController
         $this->createViewsAdmins();
         $this->createViewsEspeciales();
         $this->createViewsMenu();
+        $this->createViewsComparar();
         $this->createViewsUsuarios();
         $this->createViewsRoles();
     }
@@ -154,6 +174,19 @@ class AdminPermisos extends PanelController
     protected function createViewsEspeciales(string $viewName = 'PermisosEspeciales'): void
     {
         $this->addHtmlView($viewName, 'OkoPermisosIndice', 'Page', 'okopermisos-especiales', 'fa-solid fa-star')
+            ->setSettings('btnNew', false)
+            ->setSettings('btnDelete', false);
+    }
+
+    /**
+     * Los grupos de dos usuarios lado a lado, con lo que le falta y le sobra al destino.
+     *
+     * **La pestaña no escribe**: sus botones envían a `OkoPermisosEscribirGrupos`, que es lo único del plugin
+     * que escribe (decisión 0008). Por eso el panel sigue cerrando sus propias acciones con `noEscribe()`.
+     */
+    protected function createViewsComparar(string $viewName = 'CompararUsuarios'): void
+    {
+        $this->addHtmlView($viewName, 'OkoPermisosComparar', 'User', 'okopermisos-comparar', 'fa-solid fa-code-compare')
             ->setSettings('btnNew', false)
             ->setSettings('btnDelete', false);
     }
@@ -439,6 +472,10 @@ class AdminPermisos extends PanelController
                 $this->cargarVistaDelMenu();
                 break;
 
+            case 'CompararUsuarios':
+                $this->cargarComparacion();
+                break;
+
             default:
                 $view->loadData();
                 break;
@@ -524,6 +561,27 @@ class AdminPermisos extends PanelController
         usort($valores, static fn (array $a, array $b): int => strcasecmp($a['description'], $b['description']));
 
         return $valores;
+    }
+
+    /**
+     * Carga la comparación de los dos usuarios de la petición (`origen` y `destino`, por GET). Un nick que no
+     * existe se descarta.
+     */
+    private function cargarComparacion(): void
+    {
+        $origen = GruposDeUsuario::usuario((string)$this->request->query('origen', ''));
+        $destino = GruposDeUsuario::usuario((string)$this->request->query('destino', ''));
+        $this->origenElegido = null === $origen ? '' : (string)$origen->nick;
+        $this->destinoElegido = null === $destino ? '' : (string)$destino->nick;
+
+        $this->impedimento = GruposDeUsuario::impedimento($origen, $destino, $this->user);
+        if (null !== $origen && null !== $destino) {
+            $this->comparacion = GruposDeUsuario::diferencia($origen, $destino);
+        }
+
+        foreach (Role::all([], [], 0, 0) as $rol) {
+            $this->descripciones[(string)$rol->codrole] = (string)$rol->descripcion;
+        }
     }
 
     /**

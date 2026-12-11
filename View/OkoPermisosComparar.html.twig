@@ -1,0 +1,111 @@
+{#
+    Copyright (C) 2026 Oko Digital Experts, S.L.L. (Okodex)
+    @author Alexis Serafín <alexis@okodex.com>
+
+    Pestaña «Comparar usuarios» de `AdminPermisos`: los grupos de dos usuarios lado a lado.
+
+    ## Lee por GET y escribe en OTRO controlador
+
+    La comparación viaja por GET (`origen`, `destino`): es un enlace que se puede compartir y no tiene efectos.
+    Los botones que escriben envían por POST a `OkoPermisosEscribirGrupos`, que es lo único del plugin que
+    escribe (decisión 0008) y que vuelve aquí con el mismo origen y destino. Cada botón va en su propio
+    `<form>` con su `formToken()`: un token no se puede usar dos veces, y el de esta página vale allí porque
+    sólo depende de la instalación y del nick.
+
+    Los botones sólo salen si se cumplen las guardas (`fsc.impedimento`), pero **la guarda que cuenta es la del
+    controlador que escribe**: esto es comodidad, no protección.
+
+    Es un fragmento: el panel lo pinta con `include`, así que no extiende ninguna maestra.
+#}
+{% set origen = fsc.origenElegido %}
+{% set destino = fsc.destinoElegido %}
+{% set cmp = fsc.comparacion %}
+
+<div class="container-fluid">
+    <div class="card shadow mb-3">
+        <div class="card-body">
+            <form method="get" action="{{ asset('AdminPermisos') }}">
+                <input type="hidden" name="activetab" value="CompararUsuarios"/>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label mb-1">{{ trans('origin') }}</label>
+                        <select name="origen" class="form-select" onchange="this.form.submit();">
+                            <option value="">------</option>
+                            {% for u in fsc.usuarios %}
+                                <option value="{{ u.code }}"{{ u.code == origen ? ' selected' : '' }}>{{ u.description }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label mb-1">{{ trans('destination') }}</label>
+                        <select name="destino" class="form-select" onchange="this.form.submit();">
+                            <option value="">------</option>
+                            {% for u in fsc.usuarios %}
+                                <option value="{{ u.code }}"{{ u.code == destino ? ' selected' : '' }}>{{ u.description }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if cmp is empty %}
+    <div class="container-fluid">
+        <div class="alert alert-info">{{ trans('okopermisos-grupos-elige') }}</div>
+    </div>
+{% else %}
+    <div class="container-fluid">
+        {% if fsc.impedimento is not empty %}
+            <div class="alert alert-warning py-2">
+                <i class="fa-solid fa-triangle-exclamation fa-fw"></i> {{ trans(fsc.impedimento) }}
+            </div>
+        {% endif %}
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header"><b>{{ trans('origin') }}:</b> {{ origen }}</div>
+                    <ul class="list-group list-group-flush">
+                        {% for codigo in cmp.origen %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>
+                                    {{ fsc.descripciones[codigo] ?? codigo }} <small class="text-muted">{{ codigo }}</small>
+                                    {% if codigo in cmp.faltan %}
+                                        <span class="badge bg-warning text-dark">{{ trans('okopermisos-grupos-le-falta') }}</span>
+                                    {% endif %}
+                                </span>
+                            </li>
+                        {% else %}
+                            <li class="list-group-item text-muted">{{ trans('okopermisos-grupos-ninguno') }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header"><b>{{ trans('destination') }}:</b> {{ destino }}</div>
+                    <ul class="list-group list-group-flush">
+                        {% for codigo in cmp.destino %}
+                            <li class="list-group-item">
+                                {{ fsc.descripciones[codigo] ?? codigo }} <small class="text-muted">{{ codigo }}</small>
+                                {% if codigo in cmp.sobran %}
+                                    <span class="badge bg-danger">{{ trans('okopermisos-grupos-le-sobra') }}</span>
+                                {% endif %}
+                            </li>
+                        {% else %}
+                            <li class="list-group-item text-muted">{{ trans('okopermisos-grupos-ninguno') }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {% if cmp.faltan is empty and cmp.sobran is empty %}
+            <div class="alert alert-success mt-3">{{ trans('okopermisos-grupos-iguales') }}</div>
+        {% endif %}
+    </div>
+
+{% endif %}
+
