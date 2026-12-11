@@ -256,8 +256,8 @@ y que todo vale sin `Dinamic`—, y `AdminPermisosTest` el **panel**: sus ocho e
 orden, el filtro «Tiene acceso» que arranca en «sí», la búsqueda y los filtros dentro de una pestaña y el
 destino de las filas. `GruposDeUsuarioTest` prueba la comparación y la escritura de grupos por el camino
 real (`privateCore` con token): clonar, completar, añadir, usuario nuevo (los siete campos, el grupo por
-defecto, la repetición de la contraseña), cada guarda violada sin escribir nada, el token reutilizado y la
-transacción, también si una escritura lanza o el `commit()` falla sin lanzar; catorce mutaciones dirigidas,
+defecto, la repetición de la contraseña), cada guarda violada sin escribir nada, el token reutilizado o
+manipulado y la transacción, también si una escritura lanza o el `commit()` falla sin lanzar; catorce mutaciones dirigidas,
 una por guarda más el rollback, el grupo por defecto, la repetición vacía, el rollback ante una excepción y
 el retorno del `commit()`, caen todas.
 

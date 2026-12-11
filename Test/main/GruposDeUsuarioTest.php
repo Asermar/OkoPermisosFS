@@ -352,6 +352,34 @@ final class GruposDeUsuarioTest extends TestCase
 
     /**
      * @description
+     * **Un token manipulado no escribe nada**: se cambia un carácter de la parte firmada de un token válido
+     * y la petición se rechaza (`invalid-request`) sin tocar `users` ni `roles_users`. Control positivo: el
+     * mismo token sin manipular, en la misma situación, sí escribe; así lo único que cambia es la firma.
+     * Desde la 2026.7, el mínimo del plugin, la firma es la de `AppKey::sign`.
+     */
+    public function testUnTokenManipuladoNoEscribe(): void
+    {
+        [$origen, $destino] = $this->parConGrupos(['okogrprola'], []);
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+        $token = $this->token($admin);
+        [$firma, $azar] = explode('|', $token, 2);
+        $ultimo = substr($firma, -1);
+        $manipulado = substr($firma, 0, -1) . ('a' === $ultimo ? 'b' : 'a') . '|' . $azar;
+        $this->assertNotSame($token, $manipulado);
+        $post = ['action' => 'anadir', 'origen' => $origen->nick, 'destino' => $destino->nick, 'codrole' => 'okogrprola'];
+        $antes = $this->huella();
+
+        MiniLog::clear();
+        $this->escribir($admin, ['multireqtoken' => $manipulado] + $post, false);
+        $this->assertContains('invalid-request', $this->mensajes());
+        $this->assertSame($antes, $this->huella(), 'el token manipulado escribió');
+
+        $this->escribir($admin, ['multireqtoken' => $token] + $post, false);
+        $this->assertSame(['okogrprola'], GruposDeUsuario::codigos($destino), 'control positivo: el token bueno escribe');
+    }
+
+    /**
+     * @description
      * **Un token no vale dos veces**: la segunda petición con el mismo no escribe. Control positivo: la
      * primera sí.
      */
