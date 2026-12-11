@@ -23,15 +23,19 @@ namespace FacturaScripts\Test\Plugins;
 
 use FacturaScripts\Core\Base\ControllerPermissions;
 use FacturaScripts\Core\Base\DataBase;
+use FacturaScripts\Core\Base\MiniLog;
+use FacturaScripts\Core\Lib\MultiRequestProtection;
 use FacturaScripts\Core\Response;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Controller\AdminPermisos;
+use FacturaScripts\Dinamic\Controller\OkoPermisosEscribirGrupos;
 use FacturaScripts\Dinamic\Model\Role;
 use FacturaScripts\Dinamic\Model\RoleAccess;
 use FacturaScripts\Dinamic\Model\User;
 use FacturaScripts\Plugins\OkoPermisos\Lib\GruposDeUsuario;
 use FacturaScripts\Test\Traits\LogErrorsTrait;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 /**
  * **Comparar y escribir los grupos de un usuario** (decisión 0008).
@@ -49,6 +53,124 @@ final class GruposDeUsuarioTest extends TestCase
 
     /** @var string|null el grupo por defecto de Ajustes antes del test, para restaurarlo */
     private $grupoPorDefecto;
+
+    /**
+     * @description
+     * **Añadir pone un solo grupo**, y sólo uno que el origen tenga y al destino le falte: no sirve para
+     * dar un grupo cualquiera.
+     */
+    public function testAnadirPoneUnoYSoloDelOrigen(): void
+    {
+        [$origen, $destino] = $this->parConGrupos(['okogrprola', 'okogrprolb'], []);
+        $this->nuevoRol('okogrprolc');
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+
+        $this->escribir($admin, ['action' => 'anadir', 'origen' => $origen->nick, 'destino' => $destino->nick, 'codrole' => 'okogrprolb']);
+        $this->assertSame(['okogrprolb'], GruposDeUsuario::codigos($destino));
+
+        $antes = $this->huella();
+        $this->escribir($admin, ['action' => 'anadir', 'origen' => $origen->nick, 'destino' => $destino->nick, 'codrole' => 'okogrprolc']);
+        $this->assertSame($antes, $this->huella(), 'añadió un grupo que el origen no tiene');
+    }
+
+    /**
+     * @description
+     * **Cada guarda, violada, deja todo como estaba**, y avisa con su motivo. Una por línea: token ausente,
+     * token reutilizado, quien pide no es admin, origen admin, destino admin, destino = uno mismo, origen =
+     * destino, usuario inexistente.
+     */
+    public function testCadaGuardaNoEscribeNada(): void
+    {
+        [$origen, $destino] = $this->parConGrupos(['okogrprola'], ['okogrprolc']);
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+        $admin2 = $this->nuevoUsuario('okogrpadmin2', true);
+        $normal = $this->nuevoUsuario('okogrpnormal1', false);
+        $this->darAcceso($normal, 'OkoPermisosEscribirGrupos');
+        $clonar = ['action' => 'clonar', 'origen' => $origen->nick, 'destino' => $destino->nick];
+
+        $casos = [
+            'token ausente' => [$admin, $clonar, 'invalid-request', false],
+            'no admin' => [$normal, $clonar, 'okopermisos-grupos-solo-admin', true],
+            'origen admin' => [$admin, ['origen' => $admin2->nick] + $clonar, 'okopermisos-grupos-admin', true],
+            'destino admin' => [$admin, ['destino' => $admin2->nick] + $clonar, 'okopermisos-grupos-admin', true],
+            'destino uno mismo' => [$admin, ['destino' => $admin->nick] + $clonar, 'okopermisos-grupos-uno-mismo', true],
+            'origen = destino' => [$admin, ['destino' => $origen->nick] + $clonar, 'okopermisos-grupos-mismo-usuario', true],
+            'origen inexistente' => [$admin, ['origen' => 'okogrpnoexiste9'] + $clonar, 'okopermisos-grupos-no-existe', true],
+            'destino inexistente' => [$admin, ['destino' => 'okogrpnoexiste9'] + $clonar, 'okopermisos-grupos-no-existe', true],
+            'acción desconocida' => [$admin, ['action' => 'borrar'] + $clonar, 'okopermisos-grupos-accion-desconocida', true],
+        ];
+
+        $antes = $this->huella();
+        $fallos = [];
+        foreach ($casos as $caso => [$quien, $post, $motivo, $conToken]) {
+            MiniLog::clear();
+            $this->escribir($quien, $post, $conToken);
+            if ($antes !== $this->huella()) {
+                $fallos[] = $caso . ': escribió';
+                $antes = $this->huella();
+            }
+            if (false === in_array($motivo, $this->mensajes(), true)) {
+                $fallos[] = $caso . ': no avisó con ' . $motivo;
+            }
+        }
+
+        $this->assertSame([], $fallos);
+        $this->assertSame(['okogrprolc'], GruposDeUsuario::codigos($destino), 'control: el destino sigue igual');
+    }
+
+    /**
+     * @description
+     * **Clonar deja el destino idéntico al origen**: añade lo que le falta y quita lo que le sobra. Y vuelve
+     * al instante a la pestaña con el mismo origen y destino y su resultado.
+     */
+    public function testClonarDejaElDestinoIdentico(): void
+    {
+        [$origen, $destino] = $this->parConGrupos(['okogrprola', 'okogrprolb'], ['okogrprolb', 'okogrprolc']);
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+
+        [$controlador, $respuesta] = $this->escribir($admin, ['action' => 'clonar', 'origen' => $origen->nick, 'destino' => $destino->nick]);
+
+        $this->assertSame(['okogrprola', 'okogrprolb'], GruposDeUsuario::codigos($destino));
+        $this->assertSame('0; AdminPermisos?activetab=CompararUsuarios&origen=okogrporigen1&destino=okogrpdestino1&resultado=clonado',
+            $respuesta->headers->get('Refresh'));
+        $this->assertFalse($controlador->getTemplate(), 'si sale bien se vuelve sin pintar nada');
+    }
+
+    /** @description **Completar añade lo que falta y no quita nada.** */
+    public function testCompletarAnadeYNoQuita(): void
+    {
+        [$origen, $destino] = $this->parConGrupos(['okogrprola', 'okogrprolb'], ['okogrprolb', 'okogrprolc']);
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+
+        $this->escribir($admin, ['action' => 'completar', 'origen' => $origen->nick, 'destino' => $destino->nick]);
+
+        $this->assertSame(['okogrprola', 'okogrprolb', 'okogrprolc'], GruposDeUsuario::codigos($destino));
+    }
+
+    /** @description **La página que escribe no sale en el menú.** */
+    public function testElEscritorNoSaleEnElMenu(): void
+    {
+        $controlador = new OkoPermisosEscribirGrupos('OkoPermisosEscribirGrupos');
+        $this->assertFalse($controlador->getPageData()['showonmenu']);
+    }
+
+    /**
+     * @description
+     * **El resultado que trae la vuelta se pinta sólo si es de la lista cerrada.** Uno inventado no pinta
+     * nada: la pestaña no repite texto que llegue por la URL.
+     */
+    public function testElResultadoDeLaVueltaEsDeUnaListaCerrada(): void
+    {
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+
+        MiniLog::clear();
+        $this->panel($admin, ['activetab' => 'CompararUsuarios', 'resultado' => 'clonado']);
+        $this->assertContains('okopermisos-grupos-clonado', $this->mensajes());
+
+        MiniLog::clear();
+        $this->panel($admin, ['activetab' => 'CompararUsuarios', 'resultado' => 'okopermisos-grupos-clonado']);
+        $this->assertSame([], array_filter($this->mensajes(), static fn ($m) => str_starts_with($m, 'okopermisos-grupos')));
+    }
 
     /**
      * @description
@@ -95,6 +217,52 @@ final class GruposDeUsuarioTest extends TestCase
         $this->assertSame('okopermisos-grupos-no-existe', $panel->impedimento);
     }
 
+    /**
+     * @description
+     * **Si una escritura intermedia falla, el destino queda como estaba**: se añade un grupo, se intenta otro
+     * que no existe, y la transacción deshace el primero. Control positivo: sin el fallo, el primero queda.
+     */
+    public function testUnaEscrituraQueFallaDeshaceLasAnteriores(): void
+    {
+        [, $destino] = $this->parConGrupos([], ['okogrprolc']);
+        $this->nuevoRol('okogrprola');
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+        [$controlador] = $this->escribir($admin, []);
+        $aplicar = new ReflectionMethod($controlador, 'aplicar');
+        $enTransaccion = new ReflectionMethod($controlador, 'enTransaccion');
+
+        $hecho = $enTransaccion->invoke($controlador,
+            fn (): bool => $aplicar->invoke($controlador, $destino, ['okogrprola', 'okogrpnoexiste'], ['okogrprolc']));
+        $this->assertFalse($hecho);
+        $this->assertSame(['okogrprolc'], GruposDeUsuario::codigos($destino), 'quedó a medias');
+
+        $hecho = $enTransaccion->invoke($controlador,
+            fn (): bool => $aplicar->invoke($controlador, $destino, ['okogrprola'], ['okogrprolc']));
+        $this->assertTrue($hecho, 'control positivo');
+        $this->assertSame(['okogrprola'], GruposDeUsuario::codigos($destino));
+    }
+
+    /**
+     * @description
+     * **Un token no vale dos veces**: la segunda petición con el mismo no escribe. Control positivo: la
+     * primera sí.
+     */
+    public function testUnTokenReutilizadoNoEscribe(): void
+    {
+        [$origen, $destino] = $this->parConGrupos(['okogrprola', 'okogrprolb'], []);
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+        $token = $this->token($admin);
+
+        $post = ['action' => 'anadir', 'origen' => $origen->nick, 'destino' => $destino->nick, 'multireqtoken' => $token];
+        $this->escribir($admin, ['codrole' => 'okogrprola'] + $post, false);
+        $this->assertSame(['okogrprola'], GruposDeUsuario::codigos($destino), 'control positivo: la primera escribe');
+
+        MiniLog::clear();
+        $this->escribir($admin, ['codrole' => 'okogrprolb'] + $post, false);
+        $this->assertSame(['okogrprola'], GruposDeUsuario::codigos($destino), 'el token reutilizado escribió');
+        $this->assertContains('duplicated-request', $this->mensajes());
+    }
+
     /** Un rol con acceso a una página, para que la petición de un no admin llegue más allá del kernel. */
     private function darAcceso(User $usuario, string $pagina): void
     {
@@ -114,6 +282,36 @@ final class GruposDeUsuarioTest extends TestCase
             'control positivo: el no admin tiene que poder entrar en ' . $pagina . ', o la guarda no se alcanza');
     }
 
+    /**
+     * Ejecuta `OkoPermisosEscribirGrupos` como el kernel: la petición en las superglobales antes de
+     * construirlo, y un token emitido con el nick, como el que pinta la pestaña.
+     *
+     * @return array{0: OkoPermisosEscribirGrupos, 1: Response}
+     */
+    private function escribir(User $usuario, array $post, bool $conToken = true): array
+    {
+        if ($conToken) {
+            $post['multireqtoken'] = $this->token($usuario);
+        } else {
+            // la semilla es estática y cada `privateCore` le añade el nick: en una petición real empieza limpia
+            (new MultiRequestProtection())->clearSeed();
+        }
+
+        $antes = [$_POST, $_GET, $_SERVER['REQUEST_METHOD'] ?? null];
+        $_POST = $post;
+        $_GET = [];
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        try {
+            $controlador = new OkoPermisosEscribirGrupos('OkoPermisosEscribirGrupos');
+            $respuesta = new Response();
+            $controlador->privateCore($respuesta, $usuario, new ControllerPermissions($usuario, 'OkoPermisosEscribirGrupos'));
+        } finally {
+            $this->restaurar($antes);
+        }
+
+        return [$controlador, $respuesta];
+    }
+
     /** `users` y `roles_users`: lo único que este plugin puede tocar. */
     private function huella(): array
     {
@@ -124,6 +322,12 @@ final class GruposDeUsuarioTest extends TestCase
         }
 
         return $huella;
+    }
+
+    /** @return string[] los mensajes registrados, sin traducir */
+    private function mensajes(): array
+    {
+        return array_map(static fn (array $m): string => (string)($m['original'] ?? $m['message']), MiniLog::read());
     }
 
     private function nuevoRol(string $codrole): Role
@@ -223,4 +427,18 @@ final class GruposDeUsuarioTest extends TestCase
         $this->logErrors();
     }
 
+    /**
+     * Un token con la semilla que tendrá la petición: `MultiRequestProtection` la guarda estática y
+     * `privateCore` le AÑADE el nick, así que se vacía, se genera con el nick y se vuelve a vaciar.
+     */
+    private function token(User $usuario): string
+    {
+        $proteccion = new MultiRequestProtection();
+        $proteccion->clearSeed();
+        $proteccion->addSeed($usuario->nick);
+        $token = $proteccion->newToken();
+        $proteccion->clearSeed();
+
+        return $token;
+    }
 }

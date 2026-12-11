@@ -63,6 +63,16 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\PermisoEspecial;
 class AdminPermisos extends PanelController
 {
     /**
+     * Los resultados que `OkoPermisosEscribirGrupos` puede traer de vuelta en `?resultado=`, con su mensaje.
+     * Es una lista cerrada, como el `save-ok` de `PanelController`: un código que no esté aquí no pinta nada.
+     */
+    public const RESULTADOS = [
+        'anadido' => 'okopermisos-grupos-anadido',
+        'clonado' => 'okopermisos-grupos-clonado',
+        'completado' => 'okopermisos-grupos-completado',
+    ];
+
+    /**
      * @var array{origen: string[], destino: string[], faltan: string[], sobran: string[]}|array{} la comparación
      * de la pestaña «Comparar usuarios»; vacía si falta uno de los dos
      */
@@ -564,11 +574,16 @@ class AdminPermisos extends PanelController
     }
 
     /**
-     * Carga la comparación de los dos usuarios de la petición (`origen` y `destino`, por GET). Un nick que no
-     * existe se descarta.
+     * Carga la comparación de los dos usuarios de la petición (`origen` y `destino`, por GET) y, si viene de
+     * `OkoPermisosEscribirGrupos`, el mensaje de su resultado. Un nick que no existe se descarta.
      */
     private function cargarComparacion(): void
     {
+        $resultado = (string)$this->request->query('resultado', '');
+        if (isset(self::RESULTADOS[$resultado])) {
+            Tools::log()->notice(self::RESULTADOS[$resultado]);
+        }
+
         $origen = GruposDeUsuario::usuario((string)$this->request->query('origen', ''));
         $destino = GruposDeUsuario::usuario((string)$this->request->query('destino', ''));
         $this->origenElegido = null === $origen ? '' : (string)$origen->nick;

@@ -1,0 +1,22 @@
+{#
+    Copyright (C) 2026 Oko Digital Experts, S.L.L. (Okodex)
+    @author Alexis Serafín <alexis@okodex.com>
+
+    La página de `OkoPermisosEscribirGrupos` cuando la acción NO se hizo: la maestra pinta los mensajes —los
+    de las guardas y los del core, como «contraseña débil»— y la cabecera `Refresh` vuelve sola a la pestaña
+    «Comparar usuarios», como `SendMail`. Si la acción sale bien no se pinta: se vuelve al instante.
+#}
+{% extends "Master/MenuTemplate.html.twig" %}
+
+{% block body %}
+    <div class="container-fluid mt-3">
+        <div class="card shadow">
+            <div class="card-body">
+                <p class="mb-3">{{ trans('okopermisos-grupos-volviendo') }}</p>
+                <a href="{{ asset(fsc.volver) }}" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrow-left fa-fw"></i> {{ trans('back') }}
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

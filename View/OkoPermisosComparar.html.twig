@@ -20,6 +20,7 @@
 {% set origen = fsc.origenElegido %}
 {% set destino = fsc.destinoElegido %}
 {% set cmp = fsc.comparacion %}
+{% set escribir = asset('OkoPermisosEscribirGrupos') %}
 
 <div class="container-fluid">
     <div class="card shadow mb-3">
@@ -76,6 +77,18 @@
                                         <span class="badge bg-warning text-dark">{{ trans('okopermisos-grupos-le-falta') }}</span>
                                     {% endif %}
                                 </span>
+                                {% if codigo in cmp.faltan and fsc.impedimento is empty %}
+                                    <form method="post" action="{{ escribir }}" class="m-0">
+                                        {{ formToken() }}
+                                        <input type="hidden" name="action" value="anadir"/>
+                                        <input type="hidden" name="origen" value="{{ origen }}"/>
+                                        <input type="hidden" name="destino" value="{{ destino }}"/>
+                                        <input type="hidden" name="codrole" value="{{ codigo }}"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            <i class="fa-solid fa-plus fa-fw"></i> {{ trans('add') }}
+                                        </button>
+                                    </form>
+                                {% endif %}
                             </li>
                         {% else %}
                             <li class="list-group-item text-muted">{{ trans('okopermisos-grupos-ninguno') }}</li>
@@ -102,10 +115,66 @@
             </div>
         </div>
 
-        {% if cmp.faltan is empty and cmp.sobran is empty %}
+        {% if fsc.impedimento is empty and (cmp.faltan is not empty or cmp.sobran is not empty) %}
+            <div class="d-flex gap-2 mt-3">
+                <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#okopermisosModalClonar">
+                    <i class="fa-solid fa-clone fa-fw"></i> {{ trans('okopermisos-grupos-clonar') }}
+                </button>
+                {% if cmp.faltan is not empty %}
+                    <form method="post" action="{{ escribir }}" class="m-0">
+                        {{ formToken() }}
+                        <input type="hidden" name="action" value="completar"/>
+                        <input type="hidden" name="origen" value="{{ origen }}"/>
+                        <input type="hidden" name="destino" value="{{ destino }}"/>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa-solid fa-plus fa-fw"></i> {{ trans('okopermisos-grupos-completar') }}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        {% elseif fsc.impedimento is empty %}
             <div class="alert alert-success mt-3">{{ trans('okopermisos-grupos-iguales') }}</div>
         {% endif %}
     </div>
 
+    {% if fsc.impedimento is empty and (cmp.faltan is not empty or cmp.sobran is not empty) %}
+        <div class="modal fade" id="okopermisosModalClonar" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <form method="post" action="{{ escribir }}" class="modal-content">
+                    {{ formToken() }}
+                    <input type="hidden" name="action" value="clonar"/>
+                    <input type="hidden" name="origen" value="{{ origen }}"/>
+                    <input type="hidden" name="destino" value="{{ destino }}"/>
+                    <div class="modal-header">
+                        <h5 class="modal-title">{{ trans('okopermisos-grupos-clonar') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>{{ trans('okopermisos-grupos-clonar-explica', {'%origen%': origen, '%destino%': destino}) }}</p>
+                        {% if cmp.faltan is not empty %}
+                            <p class="mb-1"><b>{{ trans('okopermisos-grupos-se-anaden') }}</b></p>
+                            <ul>
+                                {% for codigo in cmp.faltan %}
+                                    <li>{{ fsc.descripciones[codigo] ?? codigo }} <small class="text-muted">{{ codigo }}</small></li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                        {% if cmp.sobran is not empty %}
+                            <p class="mb-1"><b>{{ trans('okopermisos-grupos-se-quitan') }}</b></p>
+                            <ul>
+                                {% for codigo in cmp.sobran %}
+                                    <li>{{ fsc.descripciones[codigo] ?? codigo }} <small class="text-muted">{{ codigo }}</small></li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ trans('cancel') }}</button>
+                        <button type="submit" class="btn btn-warning">{{ trans('okopermisos-grupos-clonar') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endif %}
 {% endif %}
 
