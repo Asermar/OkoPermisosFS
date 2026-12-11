@@ -26,6 +26,8 @@ Se escriben **sólo los grupos de usuarios no administradores** (`roles_users`),
 4. Nunca sobre el propio usuario. Con las guardas 2 y 3 ya no puede alcanzarse —quien pide es administrador, y un destino administrador se niega—, pero se mantiene, antes que la 3, para que el motivo que se da sea éste.
 5. Origen y destino existen y son distintos.
 
+**El mínimo del core sube a 2026.3** (decidido por Alexis): hasta la 2026.2, `Controller/Login.php` fija `fsNick`, `fsLogkey` y `fsLang` con `setcookie()` posicional y sin `SameSite`; desde la 2026.3, con `'samesite' => 'Lax'`. El token `multireqtoken` del core es débil (GHSA-jrgg-j699-qm3h), así que la defensa real contra un CSRF sobre esta escritura es que el navegador no mande la sesión en un POST desde otro sitio.
+
 La pestaña consulta las mismas guardas (`Lib/GruposDeUsuario`) para no enseñar botones que se negarían; la que cuenta es la del controlador.
 
 Del usuario nuevo se copian del origen nivel, empresa, almacén, serie, agente, página de inicio e idioma; nunca contraseña, 2FA, `logkey`, datos de sesión ni `admin`. Si el origen tiene grupos, el nuevo queda con exactamente los suyos, también quitando el grupo por defecto de Ajustes que el core pone en `User::saveInsert()`; si no tiene ninguno, se deja lo que hizo el core. Un nick que ya existe se rechaza: `save()` lo actualizaría.

@@ -1,6 +1,6 @@
 <p align="center">
   <a href="#changelog"><img alt="Versión" src="https://img.shields.io/badge/Versi%C3%B3n-1.09-blue?style=for-the-badge"/></a>
-  <img src="https://img.shields.io/badge/FacturaScripts-≥%20v2026-1f4e79?style=for-the-badge" alt="FacturaScripts"/>
+  <img src="https://img.shields.io/badge/FacturaScripts-≥%20v2026.3-1f4e79?style=for-the-badge" alt="FacturaScripts"/>
   <img src="https://img.shields.io/badge/PHP-≥%208.1-777bb4?style=for-the-badge" alt="PHP"/>
   <a href="#licencia"><img src="https://img.shields.io/badge/licencia-LGPL--3.0--or--later-green?style=for-the-badge" alt="licencia"/></a>
 </p>
@@ -16,6 +16,8 @@ pregunta que bloquea cualquier limpieza: **si quito este acceso de este rol, ¿a
 verdad, o lo tiene también por otro?**
 
 Funciona con los dos motores de base de datos que admite FacturaScripts: **MySQL/MariaDB y PostgreSQL**.
+Requiere **FacturaScripts 2026.3** o posterior: es la primera que fija las cookies de sesión con
+`SameSite=Lax`, la defensa real contra CSRF ahora que el plugin escribe grupos de usuario (0008).
 
 ## Funcionalidades
 
