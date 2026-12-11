@@ -25,6 +25,7 @@ use FacturaScripts\Core\Base\Controller;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Model\User;
 use FacturaScripts\Plugins\OkoPermisos\Lib\GruposDeUsuario;
+use Throwable;
 
 /**
  * **Lo único de OkoPermisos que escribe**: los grupos de un usuario no administrador (decisión 0008).
@@ -200,16 +201,22 @@ class OkoPermisosEscribirGrupos extends Controller
     }
 
     /**
-     * Ejecuta las escrituras en una transacción: o quedan todas, o ninguna.
+     * Ejecuta las escrituras en una transacción: o quedan todas, o ninguna. Si lanzan, se deshace y se
+     * relanza: la transacción no se queda abierta para lo que venga después en la petición.
      *
      * @param callable(): bool $escrituras
      */
     protected function enTransaccion(callable $escrituras): bool
     {
         $this->dataBase->beginTransaction();
-        if ($escrituras()) {
-            $this->dataBase->commit();
-            return true;
+        try {
+            if ($escrituras()) {
+                $this->dataBase->commit();
+                return true;
+            }
+        } catch (Throwable $excepcion) {
+            $this->dataBase->rollback();
+            throw $excepcion;
         }
 
         $this->dataBase->rollback();

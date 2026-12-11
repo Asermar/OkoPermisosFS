@@ -36,6 +36,7 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\GruposDeUsuario;
 use FacturaScripts\Test\Traits\LogErrorsTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use RuntimeException;
 
 /**
  * **Comparar y escribir los grupos de un usuario** (decisión 0008).
@@ -246,6 +247,41 @@ final class GruposDeUsuarioTest extends TestCase
             fn (): bool => $aplicar->invoke($controlador, $destino, ['okogrprola'], ['okogrprolc']));
         $this->assertTrue($hecho, 'control positivo');
         $this->assertSame(['okogrprola'], GruposDeUsuario::codigos($destino));
+    }
+
+    /**
+     * @description
+     * **Si una escritura lanza, se deshace y no queda la transacción abierta**: se añade un grupo y después
+     * salta una excepción. La excepción llega a quien llama, el grupo no queda y la conexión no sigue dentro
+     * de una transacción que arrastraría lo que viniera después.
+     */
+    public function testUnaEscrituraQueLanzaDeshaceYCierraLaTransaccion(): void
+    {
+        [, $destino] = $this->parConGrupos([], ['okogrprolc']);
+        $this->nuevoRol('okogrprola');
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+        [$controlador] = $this->escribir($admin, []);
+        $enTransaccion = new ReflectionMethod($controlador, 'enTransaccion');
+        $db = new DataBase();
+
+        $lanzada = null;
+        try {
+            $enTransaccion->invoke($controlador, function () use ($destino): bool {
+                $this->assertTrue($destino->addRole('okogrprola'), 'control positivo: la escritura llega a hacerse');
+                throw new RuntimeException('okogrp-lanza');
+            });
+        } catch (RuntimeException $excepcion) {
+            $lanzada = $excepcion->getMessage();
+        } finally {
+            $abierta = $db->inTransaction();
+            if ($abierta) {
+                $db->rollback();
+            }
+        }
+
+        $this->assertSame('okogrp-lanza', $lanzada, 'la excepción no llegó a quien llama');
+        $this->assertFalse($abierta, 'la transacción quedó abierta');
+        $this->assertSame(['okogrprolc'], GruposDeUsuario::codigos($destino), 'la escritura no se deshizo');
     }
 
     /**
