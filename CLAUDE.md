@@ -257,8 +257,9 @@ orden, el filtro «Tiene acceso» que arranca en «sí», la búsqueda y los fil
 destino de las filas. `GruposDeUsuarioTest` prueba la comparación y la escritura de grupos por el camino
 real (`privateCore` con token): clonar, completar, añadir, usuario nuevo (los siete campos, el grupo por
 defecto, la repetición de la contraseña), cada guarda violada sin escribir nada, el token reutilizado y la
-transacción, también si una escritura lanza; trece mutaciones dirigidas, una por guarda más el rollback, el
-grupo por defecto, la repetición vacía y el rollback ante una excepción, caen todas.
+transacción, también si una escritura lanza o el `commit()` falla sin lanzar; catorce mutaciones dirigidas,
+una por guarda más el rollback, el grupo por defecto, la repetición vacía, el rollback ante una excepción y
+el retorno del `commit()`, caen todas.
 
 - **`PuntosDeExtensionTest` prueba los huecos con un plugin sonda.** Twig no deja redefinir
   `getIncludeViews` (`StagingExtension::addFunction` lanza «already registered»), así que un hueco sólo

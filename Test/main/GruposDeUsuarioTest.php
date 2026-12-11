@@ -36,6 +36,7 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\GruposDeUsuario;
 use FacturaScripts\Test\Traits\LogErrorsTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 /**
@@ -247,6 +248,71 @@ final class GruposDeUsuarioTest extends TestCase
             fn (): bool => $aplicar->invoke($controlador, $destino, ['okogrprola'], ['okogrprolc']));
         $this->assertTrue($hecho, 'control positivo');
         $this->assertSame(['okogrprola'], GruposDeUsuario::codigos($destino));
+    }
+
+    /**
+     * @description
+     * **Un commit que falla sin lanzar no se informa como éxito**: las escrituras salen bien, pero `commit()`
+     * devuelve `false`. `enTransaccion` tiene que devolver lo mismo que una escritura fallida, deshacer lo
+     * escrito y no dejar la transacción abierta. `DataBase` es `final`, así que el fallo se simula con un
+     * objeto que delega en la base real y sólo cambia `commit()`.
+     */
+    public function testUnCommitFallidoNoSeInformaComoExito(): void
+    {
+        [, $destino] = $this->parConGrupos([], ['okogrprolc']);
+        $this->nuevoRol('okogrprola');
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+        [$controlador] = $this->escribir($admin, []);
+        $db = new DataBase();
+        $sinCommit = new class($db) {
+            private $db;
+
+            public function __construct(DataBase $db)
+            {
+                $this->db = $db;
+            }
+
+            public function beginTransaction(): bool
+            {
+                return $this->db->beginTransaction();
+            }
+
+            public function commit(): bool
+            {
+                return false;
+            }
+
+            public function inTransaction(): bool
+            {
+                return $this->db->inTransaction();
+            }
+
+            public function rollback(): bool
+            {
+                return $this->db->rollback();
+            }
+        };
+        $propiedad = new ReflectionProperty($controlador, 'dataBase');
+        $propiedad->setAccessible(true);
+        $propiedad->setValue($controlador, $sinCommit);
+        $enTransaccion = new ReflectionMethod($controlador, 'enTransaccion');
+
+        MiniLog::clear();
+        try {
+            $hecho = $enTransaccion->invoke($controlador, function () use ($destino): bool {
+                return $destino->addRole('okogrprola');
+            });
+        } finally {
+            $abierta = $db->inTransaction();
+            if ($abierta) {
+                $db->rollback();
+            }
+        }
+
+        $this->assertFalse($hecho, 'un commit fallido se informó como éxito');
+        $this->assertContains('okopermisos-grupos-sin-cambios', $this->mensajes());
+        $this->assertFalse($abierta, 'la transacción quedó abierta');
+        $this->assertSame(['okogrprolc'], GruposDeUsuario::codigos($destino), 'la escritura no se deshizo');
     }
 
     /**

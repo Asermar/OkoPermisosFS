@@ -202,7 +202,8 @@ class OkoPermisosEscribirGrupos extends Controller
 
     /**
      * Ejecuta las escrituras en una transacción: o quedan todas, o ninguna. Si lanzan, se deshace y se
-     * relanza: la transacción no se queda abierta para lo que venga después en la petición.
+     * relanza: la transacción no se queda abierta para lo que venga después en la petición. Un `commit()`
+     * que falla sin lanzar cuenta como una escritura fallida: no se informa de éxito.
      *
      * @param callable(): bool $escrituras
      */
@@ -210,8 +211,7 @@ class OkoPermisosEscribirGrupos extends Controller
     {
         $this->dataBase->beginTransaction();
         try {
-            if ($escrituras()) {
-                $this->dataBase->commit();
+            if ($escrituras() && $this->dataBase->commit()) {
                 return true;
             }
         } catch (Throwable $excepcion) {
@@ -219,7 +219,10 @@ class OkoPermisosEscribirGrupos extends Controller
             throw $excepcion;
         }
 
-        $this->dataBase->rollback();
+        // una escritura negada, o un commit fallido: en MySQL éste deja la conexión dentro de la transacción
+        if ($this->dataBase->inTransaction()) {
+            $this->dataBase->rollback();
+        }
         Tools::log()->warning('okopermisos-grupos-sin-cambios');
         return false;
     }
