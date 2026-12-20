@@ -21,6 +21,7 @@
 
 namespace FacturaScripts\Plugins\OkoPermisos\Controller;
 
+use FacturaScripts\Core\AppKey;
 use FacturaScripts\Core\Base\Controller;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Model\User;
@@ -40,7 +41,9 @@ use Throwable;
  *
  * ## Las guardas, todas aquí y antes de cualquier escritura
  *
- * El token (el core no lo valida solo para acciones propias), que quien pide sea administrador, y las de
+ * Primero, que la instalación tenga `FS_APP_KEY` en `config.php` (`claveDerivada()`): sin ella el token se
+ * podría falsificar desde otra web, así que no se escribe nada, ni siquiera se valida el token. Después, el
+ * token (el core no lo valida solo para acciones propias), que quien pide sea administrador, y las de
  * `GruposDeUsuario::impedimento()`: origen y destino existen y son distintos, el destino no es uno mismo y
  * ninguno es administrador. La pestaña consulta las mismas para no enseñar botones que se negarían, pero
  * la que cuenta es ésta.
@@ -124,6 +127,19 @@ class OkoPermisosEscribirGrupos extends Controller
     }
 
     /**
+     * Si la clave de la instalación es derivada: falta `FS_APP_KEY` en `config.php` y `AppKey` la saca de
+     * `FS_FOLDER` y los datos de conexión, que se pueden adivinar. Entonces el token anti-CSRF firmado con
+     * ella no protege nada y este controlador no escribe.
+     *
+     * Es un método aparte sólo para que los tests puedan fijar la respuesta: el core sólo lee la clave de una
+     * constante, que no se puede deshacer en el mismo proceso.
+     */
+    protected function claveDerivada(): bool
+    {
+        return AppKey::isDerived();
+    }
+
+    /**
      * Copia grupos de `$origen` a `$destino`: clonar (añade y quita), completar (sólo añade) o añadir uno.
      *
      * @return string el código del resultado, o vacío si no se hizo
@@ -175,6 +191,12 @@ class OkoPermisosEscribirGrupos extends Controller
      */
     protected function ejecutar(string $accion, string $origen, string $destino): string
     {
+        // sin FS_APP_KEY el token se firma con una clave derivada y adivinable: no hay defensa contra CSRF
+        if ($this->claveDerivada()) {
+            Tools::log()->warning('okopermisos-grupos-sin-clave');
+            return '';
+        }
+
         if (false === $this->validateFormToken()) {
             return '';
         }

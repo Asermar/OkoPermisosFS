@@ -21,6 +21,7 @@
 
 namespace FacturaScripts\Test\Plugins;
 
+use FacturaScripts\Core\AppKey;
 use FacturaScripts\Core\Base\ControllerPermissions;
 use FacturaScripts\Core\Base\DataBase;
 use FacturaScripts\Core\Base\MiniLog;
@@ -55,6 +56,12 @@ final class GruposDeUsuarioTest extends TestCase
 
     /** @var string|null el grupo por defecto de Ajustes antes del test, para restaurarlo */
     private $grupoPorDefecto;
+
+    /**
+     * En proceso aparte, el volcado de `LogErrorsTrait` va a stderr, y PHPUnit lo convierte en excepción y
+     * TAPA el mensaje de la aserción que falló. Ahí sólo se limpia el log (como en OkoOAuth).
+     */
+    private bool $procesoAparte = false;
 
     /**
      * @description
@@ -154,11 +161,47 @@ final class GruposDeUsuarioTest extends TestCase
         $this->assertSame(['okogrprola', 'okogrprolb', 'okogrprolc'], GruposDeUsuario::codigos($destino));
     }
 
+    /**
+     * @description
+     * **Con `FS_APP_KEY` en config.php, el escritor no da la clave por derivada.** Es la otra mitad de
+     * `testElEscritorPreguntaAlCoreSiLaClaveEsDerivada`: sin ella, un `claveDerivada()` que dijera siempre
+     * «derivada» pasaría en el entorno de test, que no tiene la clave. Va en proceso aparte porque la clave
+     * es una constante y un `define()` no se deshace.
+     *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testConFsAppKeyElEscritorNoLaDaPorDerivada(): void
+    {
+        $this->procesoAparte = true;
+        if (defined('FS_APP_KEY')) {
+            $this->markTestSkipped('el config.php del entorno ya define FS_APP_KEY: este caso no se puede forzar');
+        }
+
+        define('FS_APP_KEY', str_repeat('0123456789abcdef', 4));
+        $this->assertFalse(AppKey::isDerived(), 'control positivo: con la constante, el core no la da por derivada');
+
+        $controlador = new OkoPermisosEscribirGrupos('OkoPermisosEscribirGrupos');
+        $this->assertFalse((new ReflectionMethod($controlador, 'claveDerivada'))->invoke($controlador));
+    }
+
     /** @description **La página que escribe no sale en el menú.** */
     public function testElEscritorNoSaleEnElMenu(): void
     {
         $controlador = new OkoPermisosEscribirGrupos('OkoPermisosEscribirGrupos');
         $this->assertFalse($controlador->getPageData()['showonmenu']);
+    }
+
+    /**
+     * @description
+     * **El escritor pregunta al core si la clave es derivada**: el controlador real, sin la costura de los
+     * tests, contesta lo mismo que `AppKey::isDerived()`. En el entorno de test, sin `FS_APP_KEY`, los dos
+     * dicen «derivada»; el caso contrario lo prueba `testConFsAppKeyElEscritorNoLaDaPorDerivada`.
+     */
+    public function testElEscritorPreguntaAlCoreSiLaClaveEsDerivada(): void
+    {
+        $controlador = new OkoPermisosEscribirGrupos('OkoPermisosEscribirGrupos');
+        $this->assertSame(AppKey::isDerived(), (new ReflectionMethod($controlador, 'claveDerivada'))->invoke($controlador));
     }
 
     /**
@@ -227,6 +270,40 @@ final class GruposDeUsuarioTest extends TestCase
 
     /**
      * @description
+     * **Sin `FS_APP_KEY`, no se escribe nada**, sea cual sea la acción y aunque el token sea bueno: con la
+     * clave derivada el token se podría falsificar desde otra web. Se avisa de qué falta. La guarda va antes
+     * de validar el token, así que no lo consume: el control positivo es que ESE MISMO token, después y con
+     * clave fuerte, sí escribe.
+     */
+    public function testSinClaveFuerteNoEscribeNada(): void
+    {
+        [$origen, $destino] = $this->parConGrupos(['okogrprola'], ['okogrprolc']);
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+        $token = $this->token($admin);
+        $par = ['origen' => $origen->nick, 'destino' => $destino->nick, 'multireqtoken' => $token];
+        $antes = $this->huella();
+
+        foreach ([
+                     ['action' => 'anadir', 'codrole' => 'okogrprola'],
+                     ['action' => 'clonar'],
+                     ['action' => 'completar'],
+                     ['action' => 'nuevo', 'nick' => 'okogrpnuevo1', 'email' => 'okogrpnuevo1@okopermisos.test',
+                         'newPassword' => 'okopermisos-nuevo1', 'newPassword2' => 'okopermisos-nuevo1'],
+                 ] as $accion) {
+            MiniLog::clear();
+            [$controlador] = $this->escribir($admin, $accion + $par, false, true);
+            $this->assertContains('okopermisos-grupos-sin-clave', $this->mensajes(), $accion['action']);
+            $this->assertSame('OkoPermisosEscribirGrupos.html.twig', $controlador->getTemplate(), 'el fallo se pinta');
+            $this->assertSame($antes, $this->huella(), $accion['action'] . ' escribió sin clave fuerte');
+        }
+
+        $this->escribir($admin, ['action' => 'clonar'] + $par, false);
+        $this->assertSame(['okogrprola'], GruposDeUsuario::codigos($destino),
+            'control positivo: con clave fuerte, el mismo token escribe (la guarda no lo consumió)');
+    }
+
+    /**
+     * @description
      * **Si una escritura intermedia falla, el destino queda como estaba**: se añade un grupo, se intenta otro
      * que no existe, y la transacción deshace el primero. Control positivo: sin el fallo, el primero queda.
      */
@@ -248,6 +325,41 @@ final class GruposDeUsuarioTest extends TestCase
             fn (): bool => $aplicar->invoke($controlador, $destino, ['okogrprola'], ['okogrprolc']));
         $this->assertTrue($hecho, 'control positivo');
         $this->assertSame(['okogrprola'], GruposDeUsuario::codigos($destino));
+    }
+
+    /**
+     * @description
+     * **Si una escritura lanza, se deshace y no queda la transacción abierta**: se añade un grupo y después
+     * salta una excepción. La excepción llega a quien llama, el grupo no queda y la conexión no sigue dentro
+     * de una transacción que arrastraría lo que viniera después.
+     */
+    public function testUnaEscrituraQueLanzaDeshaceYCierraLaTransaccion(): void
+    {
+        [, $destino] = $this->parConGrupos([], ['okogrprolc']);
+        $this->nuevoRol('okogrprola');
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+        [$controlador] = $this->escribir($admin, []);
+        $enTransaccion = new ReflectionMethod($controlador, 'enTransaccion');
+        $db = new DataBase();
+
+        $lanzada = null;
+        try {
+            $enTransaccion->invoke($controlador, function () use ($destino): bool {
+                $this->assertTrue($destino->addRole('okogrprola'), 'control positivo: la escritura llega a hacerse');
+                throw new RuntimeException('okogrp-lanza');
+            });
+        } catch (RuntimeException $excepcion) {
+            $lanzada = $excepcion->getMessage();
+        } finally {
+            $abierta = $db->inTransaction();
+            if ($abierta) {
+                $db->rollback();
+            }
+        }
+
+        $this->assertSame('okogrp-lanza', $lanzada, 'la excepción no llegó a quien llama');
+        $this->assertFalse($abierta, 'la transacción quedó abierta');
+        $this->assertSame(['okogrprolc'], GruposDeUsuario::codigos($destino), 'la escritura no se deshizo');
     }
 
     /**
@@ -311,41 +423,6 @@ final class GruposDeUsuarioTest extends TestCase
 
         $this->assertFalse($hecho, 'un commit fallido se informó como éxito');
         $this->assertContains('okopermisos-grupos-sin-cambios', $this->mensajes());
-        $this->assertFalse($abierta, 'la transacción quedó abierta');
-        $this->assertSame(['okogrprolc'], GruposDeUsuario::codigos($destino), 'la escritura no se deshizo');
-    }
-
-    /**
-     * @description
-     * **Si una escritura lanza, se deshace y no queda la transacción abierta**: se añade un grupo y después
-     * salta una excepción. La excepción llega a quien llama, el grupo no queda y la conexión no sigue dentro
-     * de una transacción que arrastraría lo que viniera después.
-     */
-    public function testUnaEscrituraQueLanzaDeshaceYCierraLaTransaccion(): void
-    {
-        [, $destino] = $this->parConGrupos([], ['okogrprolc']);
-        $this->nuevoRol('okogrprola');
-        $admin = $this->nuevoUsuario('okogrpadmin1', true);
-        [$controlador] = $this->escribir($admin, []);
-        $enTransaccion = new ReflectionMethod($controlador, 'enTransaccion');
-        $db = new DataBase();
-
-        $lanzada = null;
-        try {
-            $enTransaccion->invoke($controlador, function () use ($destino): bool {
-                $this->assertTrue($destino->addRole('okogrprola'), 'control positivo: la escritura llega a hacerse');
-                throw new RuntimeException('okogrp-lanza');
-            });
-        } catch (RuntimeException $excepcion) {
-            $lanzada = $excepcion->getMessage();
-        } finally {
-            $abierta = $db->inTransaction();
-            if ($abierta) {
-                $db->rollback();
-            }
-        }
-
-        $this->assertSame('okogrp-lanza', $lanzada, 'la excepción no llegó a quien llama');
         $this->assertFalse($abierta, 'la transacción quedó abierta');
         $this->assertSame(['okogrprolc'], GruposDeUsuario::codigos($destino), 'la escritura no se deshizo');
     }
@@ -524,9 +601,11 @@ final class GruposDeUsuarioTest extends TestCase
      * Ejecuta `OkoPermisosEscribirGrupos` como el kernel: la petición en las superglobales antes de
      * construirlo, y un token emitido con el nick, como el que pinta la pestaña.
      *
+     * La clave de la instalación se fija con `escritor()`: fuerte salvo que se pida derivada.
+     *
      * @return array{0: OkoPermisosEscribirGrupos, 1: Response}
      */
-    private function escribir(User $usuario, array $post, bool $conToken = true): array
+    private function escribir(User $usuario, array $post, bool $conToken = true, bool $derivada = false): array
     {
         if ($conToken) {
             $post['multireqtoken'] = $this->token($usuario);
@@ -540,7 +619,7 @@ final class GruposDeUsuarioTest extends TestCase
         $_GET = [];
         $_SERVER['REQUEST_METHOD'] = 'POST';
         try {
-            $controlador = new OkoPermisosEscribirGrupos('OkoPermisosEscribirGrupos');
+            $controlador = $this->escritor($derivada);
             $respuesta = new Response();
             $controlador->privateCore($respuesta, $usuario, new ControllerPermissions($usuario, 'OkoPermisosEscribirGrupos'));
         } finally {
@@ -548,6 +627,29 @@ final class GruposDeUsuarioTest extends TestCase
         }
 
         return [$controlador, $respuesta];
+    }
+
+    /**
+     * El escritor con la respuesta de `claveDerivada()` fijada. El config.php del entorno de test no define
+     * `FS_APP_KEY`, así que la clave real es derivada, y el core sólo la lee de una constante, que no se puede
+     * deshacer: sin esto, ningún test de escritura llegaría a escribir. Que el método real pregunte al core lo
+     * prueban `testElEscritorPreguntaAlCoreSiLaClaveEsDerivada` y `testConFsAppKeyElEscritorNoLaDaPorDerivada`.
+     */
+    private function escritor(bool $derivada): OkoPermisosEscribirGrupos
+    {
+        // el constructor no se puede redefinir: tiene que seguir el de ControllerInterface
+        $escritor = new class('OkoPermisosEscribirGrupos') extends OkoPermisosEscribirGrupos {
+            /** @var bool */
+            public $derivada = false;
+
+            protected function claveDerivada(): bool
+            {
+                return $this->derivada;
+            }
+        };
+        $escritor->derivada = $derivada;
+
+        return $escritor;
     }
 
     /** `users` y `roles_users`: lo único que este plugin puede tocar. */
@@ -662,7 +764,7 @@ final class GruposDeUsuarioTest extends TestCase
         $db->exec('DELETE FROM roles WHERE codrole LIKE \'okogrp%\';');
         $db->exec('DELETE FROM users WHERE nick LIKE \'okogrp%\';');
 
-        $this->logErrors();
+        $this->procesoAparte ? MiniLog::clear() : $this->logErrors();
     }
 
     /**
