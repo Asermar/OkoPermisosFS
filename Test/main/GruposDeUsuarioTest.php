@@ -25,6 +25,7 @@ use FacturaScripts\Core\AppKey;
 use FacturaScripts\Core\Base\ControllerPermissions;
 use FacturaScripts\Core\Base\DataBase;
 use FacturaScripts\Core\Base\MiniLog;
+use FacturaScripts\Core\Html;
 use FacturaScripts\Core\Lib\MultiRequestProtection;
 use FacturaScripts\Core\Response;
 use FacturaScripts\Core\Tools;
@@ -266,6 +267,36 @@ final class GruposDeUsuarioTest extends TestCase
         $this->assertSame('', $panel->origenElegido);
         $this->assertSame([], $panel->comparacion);
         $this->assertSame('okopermisos-grupos-no-existe', $panel->impedimento);
+    }
+
+    /**
+     * @description
+     * **Sin `FS_APP_KEY`, la pestaña enseña la comparación pero no ofrece escribir**: no pinta ningún formulario
+     * hacia el escritor —añadir, clonar, completar, usuario nuevo— y avisa de qué falta. La propiedad la decide
+     * el core (`AppKey::isDerived()`), y el fragmento se pinta de verdad con el Twig del core.
+     *
+     * El caso contrario, que con la clave fuerte sí salgan los botones, NO se prueba: el entorno de test no
+     * define `FS_APP_KEY` y forzarla exige un `define()` en proceso aparte, donde no se pinta el panel. Se
+     * decidió no probarlo (asistente, 20-dic-2026); los botones con clave fuerte son los de antes de esta guarda.
+     */
+    public function testSinClaveFuerteLaPestanaEnsenaYNoOfreceEscribir(): void
+    {
+        if (false === AppKey::isDerived()) {
+            $this->markTestSkipped('el entorno define FS_APP_KEY: el caso sin clave no se puede forzar aquí');
+        }
+        [$origen, $destino] = $this->parConGrupos(['okogrprola', 'okogrprolb'], ['okogrprolb', 'okogrprolc']);
+        $admin = $this->nuevoUsuario('okogrpadmin1', true);
+
+        $panel = $this->panel($admin, ['activetab' => 'CompararUsuarios', 'origen' => $origen->nick, 'destino' => $destino->nick]);
+        $this->assertTrue($panel->claveDerivada);
+        $this->assertSame(['okogrprola'], $panel->comparacion['faltan'], 'la comparación se sigue calculando');
+        $this->assertSame('', $panel->impedimento, 'control positivo: sin la clave, el par se podría copiar');
+
+        $html = Html::render('OkoPermisosComparar.html.twig', ['fsc' => $panel]);
+        $this->assertStringContainsString(Tools::trans('okopermisos-grupos-le-falta'), $html, 'control positivo: se pinta la comparación');
+        $this->assertStringContainsString('okogrprolc', $html, 'control positivo: se pinta la comparación');
+        $this->assertStringContainsString(Tools::trans('okopermisos-grupos-sin-clave'), $html, 'no avisa de qué falta');
+        $this->assertStringNotContainsString('OkoPermisosEscribirGrupos', $html, 'ofrece escribir sin clave fuerte');
     }
 
     /**
