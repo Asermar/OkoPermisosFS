@@ -51,7 +51,7 @@
     "okopermisos-grupos-se-anaden": "Se añaden:",
     "okopermisos-grupos-se-quitan": "Se quitan:",
     "okopermisos-grupos-sin-cambios": "No se ha cambiado nada.",
-    "okopermisos-grupos-sin-clave": "Esta instalación no tiene FS_APP_KEY en config.php. Sin ella, los formularios se pueden falsificar desde otra web, así que OkoPermisos no cambia grupos. La página de actualizaciones del core propone la línea que falta y, desde la 2026.72, la escribe ella misma en una visita normal si config.php se puede escribir. Una vez puesta, no la cambies: otros plugins cifran o firman datos con ella.",
+    "okopermisos-grupos-sin-clave": "Esta instalación no tiene una FS_APP_KEY válida en config.php: falta, o tiene menos de 32 caracteres. Sin ella, los formularios se pueden falsificar desde otra web, así que OkoPermisos no cambia grupos. La página de actualizaciones del core propone la línea y, desde la 2026.72, la escribe ella misma en una visita normal si config.php se puede escribir y la línea no existe; si existe con un valor corto o vacío, hay que sustituirla a mano por la que propone. Una vez puesta, no la cambies: otros plugins cifran o firman datos con ella.",
     "okopermisos-grupos-solo-admin": "Sólo un administrador puede cambiar los grupos de un usuario.",
     "okopermisos-grupos-uno-mismo": "No se pueden cambiar los grupos de tu propio usuario desde aquí.",
     "okopermisos-grupos-volviendo": "Volviendo a «Comparar usuarios»…",

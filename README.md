@@ -20,13 +20,14 @@ Requiere **FacturaScripts 2026.7** o posterior: es la primera que firma el token
 defensa contra CSRF que hace falta ahora que el plugin escribe grupos de usuario (0008). Con un core
 anterior, quédate en la **1.09**, que no escribe nada.
 
-La firma sólo protege si el `config.php` tiene **`FS_APP_KEY`**. Sin ella, FacturaScripts deriva la clave de
-la carpeta de instalación y de los datos de conexión a la base, que se pueden adivinar, y entonces
-OkoPermisos enseña la comparación pero **no cambia ningún grupo**, y avisa de qué falta. La página de
-actualizaciones del core propone la línea que hay que añadir, y desde la 2026.72 la escribe ella misma en
-una visita normal si `config.php` se puede escribir. **Una vez puesta, la clave no se cambia**: con ella se
-firman, por ejemplo, los enlaces permanentes a ficheros, y se cifran los secretos que guardan el core o los
-plugins; cambiarla los invalida.
+La firma sólo protege si el `config.php` tiene una **`FS_APP_KEY`** de al menos 32 caracteres. Sin ella,
+FacturaScripts deriva la clave de la carpeta de instalación y de los datos de conexión a la base, que se
+pueden adivinar, y entonces OkoPermisos enseña la comparación pero **no cambia ningún grupo**, y avisa de qué
+falta. La página de actualizaciones del core propone la línea que hay que añadir, y desde la 2026.72 la
+escribe ella misma en una visita normal si `config.php` se puede escribir **y la línea no existe**; si existe
+con un valor corto o vacío, sólo la propone, y hay que sustituirla a mano. **Una vez puesta, la clave no se
+cambia**: con ella se firman, por ejemplo, los enlaces permanentes a ficheros, y se cifran los secretos que
+guardan el core o los plugins; cambiarla los invalida.
 
 ## Funcionalidades
 
