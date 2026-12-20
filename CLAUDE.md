@@ -19,9 +19,16 @@ lo conceden, qué se pierde de verdad al quitar un acceso, y el menú de un usua
 - **La única excepción son los grupos de un usuario** (`Doc/Context/Decisiones/0008`): clonar, completar,
   añadir uno, o crear un usuario a partir de otro, desde la pestaña «Comparar usuarios». **Toda** esa
   escritura vive en `Controller/OkoPermisosEscribirGrupos.php`, nunca en `AdminPermisos`, y sólo con
-  `User::addRole()`/`removeRole()`/`save()` del core, en transacción. Sus guardas (token, sólo admin,
-  origen y destino existen y son distintos, no uno mismo, ningún admin) van ahí antes de escribir; la
-  pestaña las consulta en `Lib/GruposDeUsuario` sólo para no pintar botones que se negarían.
+  `User::addRole()`/`removeRole()`/`save()` del core, en transacción. Sus guardas (clave de la instalación,
+  token, sólo admin, origen y destino existen y son distintos, no uno mismo, ningún admin) van ahí antes
+  de escribir; la pestaña las consulta en `Lib/GruposDeUsuario` y en `AppKey` sólo para no pintar botones
+  que se negarían.
+- **Sin `FS_APP_KEY` en `config.php` no se escribe nada** (0008, guarda 0, decisión de Alexis del
+  20-dic-2026): `AppKey::isDerived()` dice que la clave sale de `FS_FOLDER` y de las credenciales de la
+  base, y un token firmado con ella se puede falsificar. Va antes que el token, para no consumirlo. En el
+  escritor la pregunta pasa por `claveDerivada()`, que existe **sólo para los tests**: el core lee la clave
+  de una constante, un `define()` no se deshace y el `config.php` del entorno de test no la define. No la
+  quites ni la «simplifiques»: la vigilan dos tests sobre el controlador real, uno de ellos en proceso aparte.
 - **El escritor hereda de `Core\Base\Controller`, no de `Template\Controller`**: éste valida el token sin
   el nick en la semilla de `MultiRequestProtection`, y el `formToken()` de la pestaña lo lleva
   (`Base\Controller::privateCore`), así que no valdría.
@@ -259,7 +266,12 @@ real (`privateCore` con token): clonar, completar, añadir, usuario nuevo (los s
 defecto, la repetición de la contraseña), cada guarda violada sin escribir nada, el token reutilizado o
 manipulado y la transacción, también si una escritura lanza o el `commit()` falla sin lanzar; catorce mutaciones dirigidas,
 una por guarda más el rollback, el grupo por defecto, la repetición vacía, el rollback ante una excepción y
-el retorno del `commit()`, caen todas.
+el retorno del `commit()`, caen todas. Sin `FS_APP_KEY`: el escritor no escribe nada con ninguna acción y no
+consume el token, `claveDerivada()` del controlador real contesta lo que el core (en el proceso normal, y con
+la clave definida en proceso aparte), y la pestaña, pintada con `Html::render`, enseña la comparación y el
+aviso sin ningún formulario hacia el escritor; siete mutaciones más, todas en rojo. Los tests de escritura
+fijan la clave con `escritor()` (fuerte salvo que se pida). La pestaña con clave fuerte no se prueba: forzarla
+exige el proceso aparte, donde no se pinta el panel.
 
 - **`PuntosDeExtensionTest` prueba los huecos con un plugin sonda.** Twig no deja redefinir
   `getIncludeViews` (`StagingExtension::addFunction` lanza «already registered»), así que un hueco sólo

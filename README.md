@@ -20,6 +20,14 @@ Requiere **FacturaScripts 2026.7** o posterior: es la primera que firma el token
 defensa contra CSRF que hace falta ahora que el plugin escribe grupos de usuario (0008). Con un core
 anterior, quédate en la **1.09**, que no escribe nada.
 
+La firma sólo protege si el `config.php` tiene **`FS_APP_KEY`**. Sin ella, FacturaScripts deriva la clave de
+la carpeta de instalación y de los datos de conexión a la base, que se pueden adivinar, y entonces
+OkoPermisos enseña la comparación pero **no cambia ningún grupo**, y avisa de qué falta. La página de
+actualizaciones del core propone la línea que hay que añadir, y desde la 2026.72 la escribe ella misma en
+una visita normal si `config.php` se puede escribir. **Una vez puesta, la clave no se cambia**: con ella se
+firman, por ejemplo, los enlaces permanentes a ficheros, y se cifran los secretos que guardan el core o los
+plugins; cambiarla los invalida.
+
 ## Funcionalidades
 
 Todo vive en **un solo panel**, *Administración → Permisos* (`AdminPermisos`), con una entrada lateral
@@ -91,6 +99,8 @@ menú, comparar usuarios, usuarios y roles.
     la empresa, el almacén, la serie, el agente, la página de inicio, el idioma y los grupos —exactamente
     los suyos, aunque FacturaScripts añada al crearlo el grupo por defecto de Ajustes—. Nunca la
     contraseña, el email ni el permiso de administrador del origen.
+- **Sin `FS_APP_KEY` en `config.php` no se escribe nada**: la comparación se sigue viendo, pero no salen
+  los botones y se avisa de qué falta y de cómo se pone (ver el principio de este documento).
 - **Sólo grupos, y nunca de administradores ni del propio usuario**: ni el origen ni el destino pueden ser
   administradores, nadie puede cambiar sus propios grupos desde aquí, y sólo un administrador puede
   hacerlo. Los grupos se cambian con las mismas funciones que usa FacturaScripts, y cada operación se hace
