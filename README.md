@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="#changelog"><img alt="Versión" src="https://img.shields.io/badge/Versi%C3%B3n-1.09-blue?style=for-the-badge"/></a>
+  <a href="#changelog"><img alt="Versión" src="https://img.shields.io/badge/Versi%C3%B3n-2.0-blue?style=for-the-badge"/></a>
   <img src="https://img.shields.io/badge/FacturaScripts-≥%20v2026.7-1f4e79?style=for-the-badge" alt="FacturaScripts"/>
   <img src="https://img.shields.io/badge/PHP-≥%208.1-777bb4?style=for-the-badge" alt="PHP"/>
   <a href="#licencia"><img src="https://img.shields.io/badge/licencia-LGPL--3.0--or--later-green?style=for-the-badge" alt="licencia"/></a>
@@ -366,6 +366,68 @@ Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quita
   dueño con una migración propia.
 
 ## Changelog
+
+### v2.0
+
+> **Al actualizar, dos cosas pueden pararte, y las dos hay que mirarlas ANTES de instalar.**
+>
+> **1. Si otro plugin tuyo llama a `Lib\PermisosEspeciales` desde su `Init`, actualízalo primero.**
+> Esta versión retira esa API y la llamada tumba la instalación con un `Class "…\Lib\PermisosEspeciales"
+> not found`. La sustituye `Lib/PermisoEspecial`; cómo se pasa de una a otra está en «Obsoleto».
+>
+> **2. Pon una `FS_APP_KEY` en tu `config.php` si no la tienes.** Sin ella el plugin se instala y
+> funciona, pero **no cambia ningún grupo**: enseña la comparación y avisa de lo que falta. No es una
+> restricción de producto, es que sin clave la defensa contra CSRF no defiende.
+>
+> No hay migración, y los permisos concedidos no se tocan.
+
+- **Pestaña «Comparar usuarios»**: los grupos de dos usuarios lado a lado, con lo que le falta al
+  destino y lo que le sobra. Desde ahí un administrador puede **clonar** los grupos del origen,
+  **añadir sólo los que faltan**, añadir **uno concreto**, o **crear un usuario nuevo a partir de otro**.
+  **Por qué**: hasta aquí el plugin sólo explicaba, y la pregunta que seguía sin respuesta era la de
+  después —«pues ponle a éste lo mismo que a aquél»—, que había que resolver a mano rol por rol,
+  que es justo donde se cuela el permiso de más.
+- **Cada operación se hace entera o no se hace.** Va en una transacción, usa las mismas funciones que
+  FacturaScripts y **un `commit()` que falla se trata como fallo**, con su `rollback()` detrás.
+  **Por qué**: en MySQL un `commit()` fallido deja la conexión dentro de la transacción, así que darlo
+  por bueno dejaría a medias un cambio de permisos — el peor sitio para quedarse a medias.
+- **Guardas de quién puede y sobre quién**: sólo un administrador escribe; ni el origen ni el destino
+  pueden serlo; y nadie cambia sus propios grupos desde aquí. **Por qué**: el flag de administrador no
+  viene de grupos, así que clonar los de un admin daría una copia que parece igual y no lo es; y la
+  regla de que uno no se toca a sí mismo es la que impide quedarse fuera de su propia instalación.
+- **Crear un usuario a partir de otro** copia el nivel, la empresa, el almacén, la serie, el agente, la
+  página de inicio, el idioma y **exactamente los grupos del origen** —aunque FacturaScripts añada al
+  crearlo el grupo por defecto de Ajustes—. Nunca la contraseña, el email ni el permiso de
+  administrador. **Por qué**: «dale lo mismo que a éste» tiene que significar eso y no «eso y además lo
+  que diga Ajustes», o el usuario nuevo nace con un acceso que nadie pidió.
+
+#### Cambios que rompen
+
+- **Retirada la API obsoleta `Lib/PermisosEspeciales`.** La sustituye `Lib/PermisoEspecial`, donde cada
+  permiso es un controlador y el punto a controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`.
+  **Por qué ahora**: se quitó en la 1.04, volvió en la 1.06 como esqueleto que negaba a todos salvo al
+  administrador y avisaba una vez al día, y su retirada estaba anunciada para la 1.10. **No ha habido
+  ninguna 1.10**: este salto a la 2.0 la cumple y la pasa, así que la API vivió avisando cuatro
+  versiones en vez de las tres del plazo. Con ella se van su aviso en el gestor de plugins, la función
+  Twig que lo pintaba y el gancho del menú. **Un plugin que aún la llame desde su `Init` tumba la
+  instalación entera**, porque el core no recoge los errores del `Init` de un plugin.
+- **Ahora hace falta FacturaScripts 2026.7 o posterior** (antes 2026). **Por qué**: es el primer core
+  que **firma** el token de los formularios (`AppKey::sign`); hasta la 2026.65 era un `sha1` de una
+  semilla adivinable, que es la vulnerabilidad GHSA-jrgg-j699-qm3h. Mientras el plugin sólo explicaba,
+  un token débil no daba para nada; desde que escribe grupos de usuario, sí. Y el `SameSite=Lax` que
+  la 2026.3 puso en la cookie **no basta como sustituto**: sólo se aplica al iniciar sesión, así que
+  una sesión abierta antes conserva su cookie sin ese atributo hasta un año. **Con un core anterior,
+  quédate en la 1.09**, que no escribe nada y sigue explicando igual.
+- **Sin una `FS_APP_KEY` válida en `config.php`, OkoPermisos no cambia grupos.** Enseña la comparación,
+  oculta los botones y dice qué falta. **Por qué**: si la clave no está, FacturaScripts la deriva de la
+  carpeta de instalación y de los datos de conexión a la base —cosas que se pueden adivinar—, y con una
+  clave adivinable el token se puede **falsificar desde otro sitio**, que es exactamente el ataque del
+  que la firma protege. Una firma que se puede imitar no es una firma. La página de actualizaciones del
+  core propone la línea, y **desde la 2026.72 la escribe ella misma** en una visita normal si
+  `config.php` se puede escribir y la línea **no existe**; si existe con un valor corto o vacío, sólo la
+  propone y hay que sustituirla a mano. **Una vez puesta, la clave no se cambia**: con ella se firman
+  los enlaces permanentes a ficheros y se cifran secretos del core y de los plugins, y cambiarla los
+  invalida.
 
 ### v1.09
 - **«Sólo lo suyo» se calcula como lo calcula el core**: basta con que **uno** de los roles del usuario
