@@ -1,0 +1,117 @@
+{
+ "base_url": "https://fs.localhost/",
+ "login": true,
+ "output_dir": "Doc/Assets/comparar-usuarios",
+ "viewport": {
+  "width": 1280,
+  "height": 800,
+  "scale": 1
+ },
+ "hide": [
+  "p.text-muted.small"
+ ],
+ "captures": [
+  {
+   "name": "01-sin-clave",
+   "url": "AdminPermisos?activetab=CompararUsuarios&origen=marta3&destino=luis2",
+   "highlight": [
+    {
+     "target": "#CompararUsuarios .alert-warning",
+     "label": "1"
+    }
+   ],
+   "clip": [
+    "#CompararUsuarios .card",
+    "#CompararUsuarios .col-md-6:last-child .card"
+   ],
+   "margin": 8
+  },
+  {
+   "name": "02-comparacion",
+   "url": "AdminPermisos?activetab=CompararUsuarios&origen=marta3&destino=luis2",
+   "highlight": [
+    {
+     "target": "#CompararUsuarios select[name=\"origen\"]",
+     "label": "1"
+    },
+    {
+     "target": "#CompararUsuarios select[name=\"destino\"]",
+     "label": "2"
+    },
+    {
+     "target": "#CompararUsuarios >> text=le falta al destino",
+     "label": "3"
+    },
+    {
+     "target": "#CompararUsuarios >> text=no lo tiene el origen",
+     "label": "4"
+    },
+    {
+     "target": "#CompararUsuarios .col-md-6 form button",
+     "label": "5"
+    },
+    {
+     "target": "#CompararUsuarios >> text=Clonar grupos",
+     "label": "6"
+    },
+    {
+     "target": "#CompararUsuarios >> text=Añadir los que faltan",
+     "label": "7"
+    },
+    {
+     "target": "#CompararUsuarios >> text=Usuario nuevo a partir del origen",
+     "label": "8"
+    }
+   ],
+   "clip": [
+    "#CompararUsuarios .card",
+    "#CompararUsuarios .d-flex.gap-2"
+   ],
+   "margin": 12
+  },
+  {
+   "name": "03-confirmar-clonar",
+   "url": "AdminPermisos?activetab=CompararUsuarios&origen=marta3&destino=luis2",
+   "steps": [
+    {
+     "eval": "document.querySelectorAll(\"nav.navbar li.fs-menu-item.nav-item:not(#menu_admin):not(#menu_warehouse):not(#menu_purchases):not(#menu_accounting):not(#menu_sales):not(#menu_reports)\").forEach(function (e) { e.remove(); })"
+    },
+    {
+     "click": "#CompararUsuarios >> text=Clonar grupos"
+    },
+    {
+     "wait_for": "#okopermisosModalClonar.show"
+    },
+    {
+     "wait": 500
+    }
+   ],
+   "clip": [
+    "#okopermisosModalClonar .modal-content"
+   ],
+   "margin": 8
+  },
+  {
+   "name": "04-usuario-nuevo",
+   "url": "AdminPermisos?activetab=CompararUsuarios&origen=marta3&destino=luis2",
+   "steps": [
+    {
+     "eval": "document.querySelectorAll(\"nav.navbar li.fs-menu-item.nav-item:not(#menu_admin):not(#menu_warehouse):not(#menu_purchases):not(#menu_accounting):not(#menu_sales):not(#menu_reports)\").forEach(function (e) { e.remove(); })"
+    },
+    {
+     "click": "#CompararUsuarios >> text=Usuario nuevo a partir del origen"
+    },
+    {
+     "wait_for": "#okopermisosModalNuevo.show"
+    },
+    {
+     "wait": 500
+    }
+   ],
+   "clip": [
+    "#okopermisosModalNuevo .modal-content"
+   ],
+   "margin": 8
+  }
+ ]
+}

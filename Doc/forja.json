@@ -82,6 +82,19 @@
                 }
             },
             "parent": "como-usar-okopermisos.md"
+        },
+        "comparar-usuarios-y-copiar-grupos.md": {
+            "title": "Comparar usuarios y copiar sus grupos",
+            "title_short": "Comparar usuarios",
+            "permalink": "comparar-usuarios-y-copiar-grupos",
+            "ordernum": 8,
+            "imageurl": "Doc/Assets/comparar-usuarios/02-comparacion.png",
+            "icon": "fa-solid fa-code-compare",
+            "color": "primary",
+            "keywords": "comparar usuarios,copiar grupos,clonar grupos,usuario nuevo,mismos permisos,grupos,roles,FS_APP_KEY,2026.7",
+            "controllers": "AdminPermisos",
+            "visibility": true,
+            "parent": "como-usar-okopermisos.md"
         }
     },
     "Dev": {
@@ -92,7 +105,7 @@
             "ordernum": 5,
             "icon": "fa-solid fa-diagram-project",
             "color": "info",
-            "keywords": "okopermisos,arquitectura,plugin,permisos,PanelController,JoinModel,solo lectura,colaborar",
+            "keywords": "okopermisos,arquitectura,plugin,permisos,PanelController,JoinModel,grupos de usuario,OkoPermisosEscribirGrupos,colaborar",
             "visibility": true,
             "idpublication": 5243
         },
@@ -127,7 +140,7 @@
             "ordernum": 30,
             "icon": "fa-solid fa-scale-balanced",
             "color": "info",
-            "keywords": "decisiones,diseño,solo lectura,permiso especial,PermisoEspecial,API obsoleta,PermisosEspeciales",
+            "keywords": "decisiones,diseño,escritura de grupos,FS_APP_KEY,2026.7,permiso especial,PermisoEspecial,API retirada,PermisosEspeciales",
             "visibility": true,
             "parent": "como-esta-hecho-okopermisos.md",
             "idpublication": 5246
