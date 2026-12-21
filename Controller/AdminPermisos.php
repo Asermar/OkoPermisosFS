@@ -21,6 +21,7 @@
 
 namespace FacturaScripts\Plugins\OkoPermisos\Controller;
 
+use FacturaScripts\Core\AppKey;
 use FacturaScripts\Core\DbQuery;
 use FacturaScripts\Core\Lib\ExtendedController\PanelController;
 use FacturaScripts\Core\Tools;
@@ -28,15 +29,17 @@ use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\Role;
 use FacturaScripts\Dinamic\Model\User;
 use FacturaScripts\Plugins\OkoPermisos\Lib\MenuDelUsuario;
+use FacturaScripts\Plugins\OkoPermisos\Lib\GruposDeUsuario;
 use FacturaScripts\Plugins\OkoPermisos\Lib\Motor;
 use FacturaScripts\Plugins\OkoPermisos\Lib\PermisoEspecial;
 
 /**
- * **Explica los permisos. No los cambia.**
+ * **Explica los permisos. El panel no los cambia.**
  *
  * Decidido así a propósito (ago-2026): la poda se hace con el panel de roles del core, que funciona, y
- * una pantalla que escriba permisos puede dejar a su dueño fuera de su propia instalación. Si algún
- * día actúa, será sobre esto ya rodado.
+ * una pantalla que escriba permisos puede dejar a su dueño fuera de su propia instalación. La única
+ * excepción, los grupos de un usuario, vive fuera de este panel: en `OkoPermisosEscribirGrupos`, al que
+ * envían los botones de «Comparar usuarios» (decisión 0008).
  *
  * Tres preguntas, y ninguna la responde el core hoy:
  *
@@ -61,8 +64,37 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\PermisoEspecial;
  */
 class AdminPermisos extends PanelController
 {
+    /**
+     * Los resultados que `OkoPermisosEscribirGrupos` puede traer de vuelta en `?resultado=`, con su mensaje.
+     * Es una lista cerrada, como el `save-ok` de `PanelController`: un código que no esté aquí no pinta nada.
+     */
+    public const RESULTADOS = [
+        'anadido' => 'okopermisos-grupos-anadido',
+        'clonado' => 'okopermisos-grupos-clonado',
+        'completado' => 'okopermisos-grupos-completado',
+        'creado' => 'okopermisos-grupos-creado',
+    ];
+
     /** @var array<string, mixed> el árbol de la vista del menú */
     public array $arbol = [];
+
+    /**
+     * @var bool si a la instalación le falta `FS_APP_KEY` en config.php. Es de la instalación y no del par de
+     * usuarios, así que va aparte de `$impedimento`: con ella derivada no se pinta ningún botón que escriba.
+     */
+    public bool $claveDerivada = false;
+
+    /**
+     * @var array{origen: string[], destino: string[], faltan: string[], sobran: string[]}|array{} la comparación
+     * de la pestaña «Comparar usuarios»; vacía si falta uno de los dos
+     */
+    public array $comparacion = [];
+
+    /** @var array<string, string> la descripción de cada grupo, por código, para pintar la comparación */
+    public array $descripciones = [];
+
+    /** @var string el nick de destino de «Comparar usuarios»; vacío si no hay uno o no existe */
+    public string $destinoElegido = '';
 
     /** si el usuario elegido en la vista del menú es admin: invalida el árbol, y hay que decirlo */
     public bool $esAdmin = false;
@@ -70,8 +102,17 @@ class AdminPermisos extends PanelController
     /** @var array<int, array<string, mixed>> los permisos especiales, con su estado para el usuario elegido */
     public array $especiales = [];
 
+    /** @var string por qué no se pueden copiar los grupos (clave de traducción); vacío si se puede */
+    public string $impedimento = '';
+
+    /** @var string por qué no se puede crear un usuario a partir del origen; vacío si se puede */
+    public string $impedimentoNuevo = '';
+
     /** @var string el nick elegido en la vista del menú; vacío si no hay uno o no existe como usuario */
     public string $nickElegido = '';
+
+    /** @var string el nick de origen de «Comparar usuarios»; vacío si no hay uno o no existe */
+    public string $origenElegido = '';
 
     /**
      * Datos de la página: va en el menú `admin`, con el título `okopermisos-permisos`.
@@ -116,6 +157,60 @@ class AdminPermisos extends PanelController
         return $valores;
     }
 
+    /**
+     * Carga la comparación de los dos usuarios de la petición (`origen` y `destino`, por GET) y, si viene de
+     * `OkoPermisosEscribirGrupos`, el mensaje de su resultado. Un nick que no existe se descarta.
+     */
+    private function cargarComparacion(): void
+    {
+        $resultado = (string)$this->request->query('resultado', '');
+        if (isset(self::RESULTADOS[$resultado])) {
+            Tools::log()->notice(self::RESULTADOS[$resultado]);
+        }
+
+        $origen = GruposDeUsuario::usuario((string)$this->request->query('origen', ''));
+        $destino = GruposDeUsuario::usuario((string)$this->request->query('destino', ''));
+        $this->origenElegido = null === $origen ? '' : (string)$origen->nick;
+        $this->destinoElegido = null === $destino ? '' : (string)$destino->nick;
+
+        // sin FS_APP_KEY el escritor se niega (decisión 0008): la comparación se ve, los botones no
+        $this->claveDerivada = AppKey::isDerived();
+        $this->impedimentoNuevo = GruposDeUsuario::impedimentoParaNuevo($origen, $this->user);
+        $this->impedimento = GruposDeUsuario::impedimento($origen, $destino, $this->user);
+        if (null !== $origen && null !== $destino) {
+            $this->comparacion = GruposDeUsuario::diferencia($origen, $destino);
+        }
+
+        foreach (Role::all([], [], 0, 0) as $rol) {
+            $this->descripciones[(string)$rol->codrole] = (string)$rol->descripcion;
+        }
+    }
+
+    /**
+     * Carga el árbol del menú y los permisos especiales del usuario que pide la petición (`nick`). Si el nick no
+     * existe lo descarta, para que no llegue tal cual a los puntos de extensión.
+     */
+    private function cargarVistaDelMenu(): void
+    {
+        $this->nickElegido = (string)$this->request->query('nick', '');
+        if ('' === $this->nickElegido) {
+            return;
+        }
+
+        // un nick que no existe no es un usuario elegido: su árbol sería todo denegado, y el nick de la URL
+        // llegaría tal cual a los puntos de extensión, que lo reciben como «el usuario elegido»
+        $elegido = new User();
+        if (false === $elegido->loadFromCode($this->nickElegido)) {
+            $this->nickElegido = '';
+            return;
+        }
+
+        // el flag de administrador se lee aparte: invalida el árbol, así que hay que decirlo
+        $this->esAdmin = (bool)$elegido->admin;
+        $this->arbol = MenuDelUsuario::arbol($this->nickElegido);
+        $this->especiales = MenuDelUsuario::especiales($this->nickElegido);
+    }
+
     /** El orden de las entradas laterales es el de estas llamadas. */
     protected function createViews(): void
     {
@@ -124,6 +219,7 @@ class AdminPermisos extends PanelController
         $this->createViewsAdmins();
         $this->createViewsEspeciales();
         $this->createViewsMenu();
+        $this->createViewsComparar();
         $this->createViewsUsuarios();
         $this->createViewsRoles();
     }
@@ -145,59 +241,14 @@ class AdminPermisos extends PanelController
     }
 
     /**
-     * El índice de los permisos especiales instalados, con un enlace a la hoja de cada uno.
+     * Los grupos de dos usuarios lado a lado, con lo que le falta y le sobra al destino.
      *
-     * Es una pestaña más, sin condición de administrador: quién entra en este panel lo decide el admin
-     * con los roles, como en cualquier página. La plantilla lleva el prefijo del plugin porque los nombres
-     * de plantilla son un espacio global (`Plugins::deploy()` las junta todas en `Dinamic/View/`).
+     * **La pestaña no escribe**: sus botones envían a `OkoPermisosEscribirGrupos`, que es lo único del plugin
+     * que escribe (decisión 0008). Por eso el panel sigue cerrando sus propias acciones con `noEscribe()`.
      */
-    protected function createViewsEspeciales(string $viewName = 'PermisosEspeciales'): void
+    protected function createViewsComparar(string $viewName = 'CompararUsuarios'): void
     {
-        $this->addHtmlView($viewName, 'OkoPermisosIndice', 'Page', 'okopermisos-especiales', 'fa-solid fa-star')
-            ->setSettings('btnNew', false)
-            ->setSettings('btnDelete', false);
-    }
-
-    /** El menú de FacturaScripts tal como lo vería un usuario, con lo que no ve al lado. */
-    protected function createViewsMenu(string $viewName = 'VistaDelMenu'): void
-    {
-        $this->addHtmlView($viewName, 'OkoPermisosVistaDelMenu', 'User', 'okopermisos-vista-menu', 'fa-solid fa-sitemap')
-            ->setSettings('btnNew', false)
-            ->setSettings('btnDelete', false);
-    }
-
-    /**
-     * Los roles del core, con su búsqueda y sus órdenes, copiados de `ListUser::createViewsRoles`. Sin
-     * nuevo ni borrar: la edición se queda en el core, y la fila ya lleva allí.
-     */
-    protected function createViewsRoles(string $viewName = 'ListRole'): void
-    {
-        $this->addListView($viewName, 'Role', 'roles', 'fa-solid fa-address-card')
-            ->addSearchFields(['codrole', 'descripcion'])
-            ->addOrderBy(['descripcion'], 'description', 1)
-            ->addOrderBy(['codrole'], 'code')
-            ->setSettings('btnNew', false)
-            ->setSettings('btnDelete', false);
-    }
-
-    /**
-     * Los usuarios del core. Búsqueda, órdenes y el filtro admin / no admin, como en
-     * `ListUser::createViewsUsers`; los filtros de empresa, almacén, serie y agente se dejan fuera,
-     * porque aquí se audita quién puede qué, no dónde trabaja.
-     */
-    protected function createViewsUsuarios(string $viewName = 'ListUser'): void
-    {
-        $this->addListView($viewName, 'User', 'users', 'fa-solid fa-users')
-            ->addSearchFields(['nick', 'email'])
-            ->addOrderBy(['nick'], 'nick', 1)
-            ->addOrderBy(['email'], 'email')
-            ->addOrderBy(['creationdate'], 'creation-date')
-            ->addOrderBy(['lastactivity'], 'last-activity')
-            ->addFilterSelectWhere('type', [
-                ['label' => Tools::trans('all'), 'where' => []],
-                ['label' => Tools::trans('admin'), 'where' => [Where::eq('admin', true)]],
-                ['label' => Tools::trans('no-admin'), 'where' => [Where::eq('admin', false)]],
-            ])
+        $this->addHtmlView($viewName, 'OkoPermisosComparar', 'User', 'okopermisos-comparar', 'fa-solid fa-code-compare')
             ->setSettings('btnNew', false)
             ->setSettings('btnDelete', false);
     }
@@ -307,6 +358,20 @@ class AdminPermisos extends PanelController
         }
     }
 
+    /**
+     * El índice de los permisos especiales instalados, con un enlace a la hoja de cada uno.
+     *
+     * Es una pestaña más, sin condición de administrador: quién entra en este panel lo decide el admin
+     * con los roles, como en cualquier página. La plantilla lleva el prefijo del plugin porque los nombres
+     * de plantilla son un espacio global (`Plugins::deploy()` las junta todas en `Dinamic/View/`).
+     */
+    protected function createViewsEspeciales(string $viewName = 'PermisosEspeciales'): void
+    {
+        $this->addHtmlView($viewName, 'OkoPermisosIndice', 'Page', 'okopermisos-especiales', 'fa-solid fa-star')
+            ->setSettings('btnNew', false)
+            ->setSettings('btnDelete', false);
+    }
+
     /** Qué se pierde de verdad al quitar un acceso de un rol. */
     protected function createViewsImpacto(string $viewName = 'ListImpactoDeQuitar'): void
     {
@@ -323,6 +388,50 @@ class AdminPermisos extends PanelController
             ->setSettings('clickable', false);
     }
 
+    /** El menú de FacturaScripts tal como lo vería un usuario, con lo que no ve al lado. */
+    protected function createViewsMenu(string $viewName = 'VistaDelMenu'): void
+    {
+        $this->addHtmlView($viewName, 'OkoPermisosVistaDelMenu', 'User', 'okopermisos-vista-menu', 'fa-solid fa-sitemap')
+            ->setSettings('btnNew', false)
+            ->setSettings('btnDelete', false);
+    }
+
+    /**
+     * Los roles del core, con su búsqueda y sus órdenes, copiados de `ListUser::createViewsRoles`. Sin
+     * nuevo ni borrar: la edición se queda en el core, y la fila ya lleva allí.
+     */
+    protected function createViewsRoles(string $viewName = 'ListRole'): void
+    {
+        $this->addListView($viewName, 'Role', 'roles', 'fa-solid fa-address-card')
+            ->addSearchFields(['codrole', 'descripcion'])
+            ->addOrderBy(['descripcion'], 'description', 1)
+            ->addOrderBy(['codrole'], 'code')
+            ->setSettings('btnNew', false)
+            ->setSettings('btnDelete', false);
+    }
+
+    /**
+     * Los usuarios del core. Búsqueda, órdenes y el filtro admin / no admin, como en
+     * `ListUser::createViewsUsers`; los filtros de empresa, almacén, serie y agente se dejan fuera,
+     * porque aquí se audita quién puede qué, no dónde trabaja.
+     */
+    protected function createViewsUsuarios(string $viewName = 'ListUser'): void
+    {
+        $this->addListView($viewName, 'User', 'users', 'fa-solid fa-users')
+            ->addSearchFields(['nick', 'email'])
+            ->addOrderBy(['nick'], 'nick', 1)
+            ->addOrderBy(['email'], 'email')
+            ->addOrderBy(['creationdate'], 'creation-date')
+            ->addOrderBy(['lastactivity'], 'last-activity')
+            ->addFilterSelectWhere('type', [
+                ['label' => Tools::trans('all'), 'where' => []],
+                ['label' => Tools::trans('admin'), 'where' => [Where::eq('admin', true)]],
+                ['label' => Tools::trans('no-admin'), 'where' => [Where::eq('admin', false)]],
+            ])
+            ->setSettings('btnNew', false)
+            ->setSettings('btnDelete', false);
+    }
+
     /**
      * **El panel no borra nada**, sea cual sea la pestaña. Ver `noEscribe()`.
      */
@@ -335,28 +444,6 @@ class AdminPermisos extends PanelController
     protected function editAction()
     {
         return $this->noEscribe();
-    }
-
-    /** **El panel no crea nada**, sea cual sea la pestaña. Ver `noEscribe()`. */
-    protected function insertAction()
-    {
-        return $this->noEscribe();
-    }
-
-    /**
-     * Las tres acciones de escritura del panel, cerradas aquí y no en cada pestaña.
-     *
-     * Apagar `btnDelete` y `btnNew` en la vista no basta: sólo quita el botón. En `PanelController` del
-     * core, `deleteAction` mira el `btnDelete` de la pestaña activa —que en una `HtmlView` vale `true` por
-     * omisión, y así se podían borrar usuarios desde la vista del menú y páginas desde los permisos
-     * especiales—, y `editAction` e `insertAction` no miran ningún ajuste: sólo «modificar» y el token.
-     * Hoy no escriben porque ninguna pestaña lee el formulario, y eso dejaría de ser cierto con el primer
-     * `modalInsert`. La pestaña la elige la petición (`activetab`), no la interfaz.
-     */
-    private function noEscribe(): bool
-    {
-        Tools::log()->warning('okopermisos-no-escribe');
-        return false;
     }
 
     /**
@@ -413,6 +500,12 @@ class AdminPermisos extends PanelController
         }
     }
 
+    /** **El panel no crea nada**, sea cual sea la pestaña. Ver `noEscribe()`. */
+    protected function insertAction()
+    {
+        return $this->noEscribe();
+    }
+
     /**
      * La pestaña de administradores lista **sólo** a los que tienen el flag `admin`.
      *
@@ -439,6 +532,10 @@ class AdminPermisos extends PanelController
                 $this->cargarVistaDelMenu();
                 break;
 
+            case 'CompararUsuarios':
+                $this->cargarComparacion();
+                break;
+
             default:
                 $view->loadData();
                 break;
@@ -463,6 +560,22 @@ class AdminPermisos extends PanelController
         }
 
         return $valores;
+    }
+
+    /**
+     * Las tres acciones de escritura del panel, cerradas aquí y no en cada pestaña.
+     *
+     * Apagar `btnDelete` y `btnNew` en la vista no basta: sólo quita el botón. En `PanelController` del
+     * core, `deleteAction` mira el `btnDelete` de la pestaña activa —que en una `HtmlView` vale `true` por
+     * omisión, y así se podían borrar usuarios desde la vista del menú y páginas desde los permisos
+     * especiales—, y `editAction` e `insertAction` no miran ningún ajuste: sólo «modificar» y el token.
+     * Hoy no escriben porque ninguna pestaña lee el formulario, y eso dejaría de ser cierto con el primer
+     * `modalInsert`. La pestaña la elige la petición (`activetab`), no la interfaz.
+     */
+    private function noEscribe(): bool
+    {
+        Tools::log()->warning('okopermisos-no-escribe');
+        return false;
     }
 
     /**
@@ -524,30 +637,5 @@ class AdminPermisos extends PanelController
         usort($valores, static fn (array $a, array $b): int => strcasecmp($a['description'], $b['description']));
 
         return $valores;
-    }
-
-    /**
-     * Carga el árbol del menú y los permisos especiales del usuario que pide la petición (`nick`). Si el nick no
-     * existe lo descarta, para que no llegue tal cual a los puntos de extensión.
-     */
-    private function cargarVistaDelMenu(): void
-    {
-        $this->nickElegido = (string)$this->request->query('nick', '');
-        if ('' === $this->nickElegido) {
-            return;
-        }
-
-        // un nick que no existe no es un usuario elegido: su árbol sería todo denegado, y el nick de la URL
-        // llegaría tal cual a los puntos de extensión, que lo reciben como «el usuario elegido»
-        $elegido = new User();
-        if (false === $elegido->loadFromCode($this->nickElegido)) {
-            $this->nickElegido = '';
-            return;
-        }
-
-        // el flag de administrador se lee aparte: invalida el árbol, así que hay que decirlo
-        $this->esAdmin = (bool)$elegido->admin;
-        $this->arbol = MenuDelUsuario::arbol($this->nickElegido);
-        $this->especiales = MenuDelUsuario::especiales($this->nickElegido);
     }
 }

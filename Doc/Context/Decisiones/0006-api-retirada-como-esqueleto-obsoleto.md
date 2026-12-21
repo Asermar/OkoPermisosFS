@@ -2,7 +2,7 @@
 
 - Fecha: 1.06, 2026-11-03
 - Commits: `a55d619`
-- Estado: vigente; se retira en la 1.10 según el README (el plazo era la 1.09, pero la 1.09 es un arreglo y no la retira)
+- Estado: cumplida; el esqueleto se retiró en la 2.0 (anunciado para la 1.10, lo movió Alexis a la 2.0)
 
 ## Contexto
 
@@ -17,3 +17,9 @@ El día se recuerda en `MyFiles/okopermisos-obsoleto.json` y no en `Cache`, cuya
 ## Consecuencias
 
 El README tiene la sección «Obsoleto» con el plazo (1.10: el plazo era la 1.09, tres versiones después de la 1.06, pero la 1.09 no la retira). Al retirarla hay que quitar también el `Init` que registra la función Twig, la vista `OkoPermisosAvisoObsoletos` y el gancho `MenuTemplate_HeadEnd`.
+
+## Retirada (2.0)
+
+Se quitaron `Lib/PermisosEspeciales`, la función Twig `okopermisosAvisarObsoletos` y el espacio de nombres `@OkoPermisosAviso` que registraba el `Init`, la vista `OkoPermisosAvisoObsoletos`, el gancho `Extension/View/MenuTemplate_HeadEnd`, la constante `AJUSTES`, `Test/main/PermisosEspecialesObsoletaTest.php` y las traducciones `okopermisos-obsoleto-*`. Antes de retirarla se midió que nada fuera de OkoPermisos la llamaba en las instalaciones conocidas. Un plugin que todavía la llame desde su `Init` vuelve a tumbar la instalación con `Class not found`, que es el riesgo que esta decisión aplazó: el README lo dice en «Obsoleto».
+
+`MyFiles/okopermisos-obsoleto.json`, si una instalación llegó a escribirlo, se queda: no lo lee nadie.

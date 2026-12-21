@@ -1,13 +1,14 @@
 <p align="center">
   <a href="#changelog"><img alt="Versión" src="https://img.shields.io/badge/Versi%C3%B3n-1.09-blue?style=for-the-badge"/></a>
-  <img src="https://img.shields.io/badge/FacturaScripts-≥%20v2026-1f4e79?style=for-the-badge" alt="FacturaScripts"/>
+  <img src="https://img.shields.io/badge/FacturaScripts-≥%20v2026.7-1f4e79?style=for-the-badge" alt="FacturaScripts"/>
   <img src="https://img.shields.io/badge/PHP-≥%208.1-777bb4?style=for-the-badge" alt="PHP"/>
   <a href="#licencia"><img src="https://img.shields.io/badge/licencia-LGPL--3.0--or--later-green?style=for-the-badge" alt="licencia"/></a>
 </p>
 
 # OkoPermisos
 
-**Explica los permisos de FacturaScripts. No los cambia.**
+**Explica los permisos de FacturaScripts.** Lo único que cambia son los grupos de un usuario, para darle
+los mismos que a otro.
 
 En FacturaScripts los permisos vienen **sólo** de roles —no hay tabla usuario–página— y la interfaz
 muestra los accesos *de un rol* o los roles *de un usuario*, nunca el cruce. Eso deja sin responder la
@@ -15,12 +16,24 @@ pregunta que bloquea cualquier limpieza: **si quito este acceso de este rol, ¿a
 verdad, o lo tiene también por otro?**
 
 Funciona con los dos motores de base de datos que admite FacturaScripts: **MySQL/MariaDB y PostgreSQL**.
+Requiere **FacturaScripts 2026.7** o posterior: es la primera que firma el token de los formularios, la
+defensa contra CSRF que hace falta ahora que el plugin escribe grupos de usuario (0008). Con un core
+anterior, quédate en la **1.09**, que no escribe nada.
+
+La firma sólo protege si el `config.php` tiene una **`FS_APP_KEY`** de al menos 32 caracteres. Sin ella,
+FacturaScripts deriva la clave de la carpeta de instalación y de los datos de conexión a la base, que se
+pueden adivinar, y entonces OkoPermisos enseña la comparación pero **no cambia ningún grupo**, y avisa de qué
+falta. La página de actualizaciones del core propone la línea que hay que añadir, y desde la 2026.72 la
+escribe ella misma en una visita normal si `config.php` se puede escribir **y la línea no existe**; si existe
+con un valor corto o vacío, sólo la propone, y hay que sustituirla a mano. **Una vez puesta, la clave no se
+cambia**: con ella se firman, por ejemplo, los enlaces permanentes a ficheros, y se cifran los secretos que
+guardan el core o los plugins; cambiarla los invalida.
 
 ## Funcionalidades
 
 Todo vive en **un solo panel**, *Administración → Permisos* (`AdminPermisos`), con una entrada lateral
 por listado: permisos efectivos, impacto de quitar, administradores, permisos especiales, vista del
-menú, usuarios y roles.
+menú, comparar usuarios, usuarios y roles.
 
 ### Permisos efectivos
 - Lo que un usuario puede hacer de verdad, con **qué roles** se lo conceden y **cuántos**.
@@ -74,6 +87,25 @@ menú, usuarios y roles.
 
 ### Administradores
 - Quiénes tienen el flag `admin` y qué les quedaría sin él, que es el único permiso ajeno a los roles.
+
+### Comparar usuarios y copiar grupos
+- Los **grupos de dos usuarios lado a lado**, origen y destino, con lo que le falta al destino y lo que le
+  sobra respecto al origen. La comparación es un enlace: se puede compartir y abrirla no cambia nada.
+- Desde ahí, un administrador puede:
+  - **Clonar**: el destino queda con exactamente los grupos del origen. Antes pide confirmación con la
+    lista de lo que se añade y lo que se quita.
+  - **Añadir los que faltan**: le pone al destino los grupos del origen que no tiene, sin quitarle nada.
+  - **Añadir** un grupo concreto de los que le faltan.
+  - **Crear un usuario nuevo a partir de otro**: con su nick, email y contraseña, y del origen el nivel,
+    la empresa, el almacén, la serie, el agente, la página de inicio, el idioma y los grupos —exactamente
+    los suyos, aunque FacturaScripts añada al crearlo el grupo por defecto de Ajustes—. Nunca la
+    contraseña, el email ni el permiso de administrador del origen.
+- **Sin `FS_APP_KEY` en `config.php` no se escribe nada**: la comparación se sigue viendo, pero no salen
+  los botones y se avisa de qué falta y de cómo se pone (ver el principio de este documento).
+- **Sólo grupos, y nunca de administradores ni del propio usuario**: ni el origen ni el destino pueden ser
+  administradores, nadie puede cambiar sus propios grupos desde aquí, y sólo un administrador puede
+  hacerlo. Los grupos se cambian con las mismas funciones que usa FacturaScripts, y cada operación se hace
+  entera o no se hace.
 
 ### Usuarios y roles
 - Los listados de usuarios y roles del core, dentro del mismo panel, con su búsqueda y sus órdenes. La
@@ -301,46 +333,37 @@ Las listas de las demás pestañas —«Permisos efectivos», «Impacto de quita
 
 ## Lo que NO hace, a propósito
 
-- **No escribe permisos.** La limpieza se hace con el panel de roles del core; una pantalla que
-  escriba puede dejar a su dueño fuera de su instalación. Los permisos especiales tampoco: se conceden
-  en la ficha del rol. Y no es sólo una intención: las tres acciones de escritura del panel —borrar,
-  editar y crear— están cerradas **en el controlador**, no únicamente ocultas en la interfaz, porque el
-  core decide la escritura por la pestaña que nombra la petición y no por lo que la pantalla enseñe.
+- **No escribe accesos de grupos.** La limpieza se hace con el panel de roles del core; una pantalla que
+  escriba permisos puede dejar a su dueño fuera de su instalación. Los permisos especiales tampoco: se
+  conceden en la ficha del rol. Lo único que escribe son los **grupos de un usuario** no administrador
+  (ver «Comparar usuarios y copiar grupos»), y lo hace una página aparte, nunca el panel: sus tres
+  acciones de escritura —borrar, editar y crear— están cerradas **en el controlador**, no únicamente
+  ocultas en la interfaz, porque el core decide la escritura por la pestaña que nombra la petición y no
+  por lo que la pantalla enseñe.
 - **No dice «esto no se usa».** No se puede saber: `logs` registra escrituras, logins y errores, no
   navegación, así que medir «páginas visitadas» ahí cuenta como sin usar cualquier permiso de lectura
   ejercido con normalidad. Esta herramienta responde por **redundancia**, que es exacta.
-- **No crea tablas.** Lee `roles`, `roles_access`, `roles_users`, `users` y `pages`, todas del core. Su
+- **No crea tablas.** Lee `roles`, `roles_access`, `roles_users`, `users` y `pages`, todas del core, y
+  sólo escribe en `roles_users` y, al crear un usuario a partir de otro, en `users`. Su
   único ajuste es la lista de prefijos de acción (ver «Nombres de página legibles»), que se guarda con la
   pantalla de ajustes del core, en un grupo propio.
 
 ## Obsoleto
 
-### `Lib/PermisosEspeciales` — el registro de permisos desde el `Init`
+### `Lib/PermisosEspeciales` — retirada en la 2.0
 
-- **Qué**: la API vieja de permisos especiales (`registrar()` en el `Init`, `puede()`, `exigir()`,
-  `motivo()`, `registrados()`, `rolDe()`, `plugin()`, `olvidar()` y la constante `AJUSTES`). Se retiró en
-  la 1.04, y un plugin que todavía la llamaba desde su `Init` tumbaba la instalación entera.
-- **Desde**: la 1.06. Conserva las firmas y ya no hace lo que hacía: `registrar()` no registra,
-  `registrados()` está vacío, `rolDe()` devuelve `''`, y `puede()`, `exigir()` y `motivo()` **niegan a
-  todos salvo al administrador**. Lo que protegía, mientras no se actualice el plugin que la usa,
-  sólo lo hace el administrador.
-- **Aviso**, nombrando el plugin que hay que actualizar, por dos vías:
-  - **en el gestor de plugins, siempre** que lo abra un usuario con sesión (`AdminPlugins` o `Updater`),
-    para poder corregirlo desde ahí. Lo pinta la vista `Extension/View/MenuTemplate_HeadEnd`, que sólo
-    llevan las páginas con menú: el login no, así que un anónimo no ve qué plugin está desactualizado.
-    Sale en pantalla y no se guarda en `logs`;
-  - **en el registro, una vez al día** por plugin, en el canal `okopermisos-obsoleto`. El día se recuerda
-    en `MyFiles/okopermisos-obsoleto.json`, que sólo se lee cuando alguien llama a esta API: un despliegue
-    o un `Cache::clear()` no lo repiten. Si el fichero no se puede escribir, el aviso se limita a uno por
-    hora con `Cache`, y el registro dice que el fichero no se puede escribir. Dos peticiones simultáneas
-    pueden avisar las dos el mismo día.
-- **Se retira**: la 1.10. El plazo era la 1.09, tres versiones después de la 1.06, que la reintroduce;
-  pero la 1.09 es un arreglo y no la retira: un arreglo no se mezcla con un cambio que puede romper a
-  otros plugins.
-- **La sustituye**: `Lib/PermisoEspecial`. Cada permiso pasa a ser un controlador que hereda de ella, y
-  el punto a controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`; ver «Permisos especiales en
-  un plugin». Las concesiones del diseño anterior —el ajuste `okopermisos`, un rol por código— las
-  convierte el plugin dueño con una migración propia.
+- **Qué era**: la API vieja de permisos especiales (`registrar()` en el `Init`, `puede()`, `exigir()`,
+  `motivo()`, `registrados()`, `rolDe()`, `plugin()`, `olvidar()` y la constante `AJUSTES`). Se quitó en la
+  1.04 y volvió en la 1.06 como esqueleto obsoleto: conservaba las firmas, negaba a todos salvo al
+  administrador y avisaba en el gestor de plugins y en el canal `okopermisos-obsoleto` del registro.
+- **Se retiró**: en la 2.0, con su aviso (la función Twig que registraba el `Init`, la vista
+  `OkoPermisosAvisoObsoletos` y el gancho `Extension/View/MenuTemplate_HeadEnd`). Estaba anunciada para la
+  1.10. Un plugin que todavía la llame desde su `Init` tumba la instalación con un
+  `Class "…\Lib\PermisosEspeciales" not found`: hay que actualizarlo **antes** de instalar la 2.0.
+- **La sustituye**: `Lib/PermisoEspecial`. Cada permiso es un controlador que hereda de ella, y el punto a
+  controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`; ver «Permisos especiales en un plugin».
+  Las concesiones del diseño anterior —el ajuste `okopermisos`, un rol por código— las convierte el plugin
+  dueño con una migración propia.
 
 ## Changelog
 
