@@ -15,7 +15,7 @@ se cita lo que cuenta el changelog del `README.md` y los comentarios del código
 - [`03-permisos-especiales.md`](03-permisos-especiales.md): un permiso especial es una página; cómo se declara, se comprueba y se retira la API vieja.
 - [`04-sql-en-dos-motores.md`](04-sql-en-dos-motores.md): MySQL/MariaDB y PostgreSQL, y qué vive solo en `Lib/Motor`.
 - [`05-puntos-delicados.md`](05-puntos-delicados.md): trampas del core ya pagadas y lo que se rompe con facilidad.
-- [`06-evolucion.md`](06-evolucion.md): etapas del plugin, de la v1.01 a la v1.08.
+- [`06-evolucion.md`](06-evolucion.md): etapas del plugin, de la v1.01 a la v2.0.
 
 ## Decisiones
 
@@ -26,4 +26,4 @@ se cita lo que cuenta el changelog del `README.md` y los comentarios del código
 - [`0005-compatibilidad-con-postgresql.md`](Decisiones/0005-compatibilidad-con-postgresql.md): la 1.07 y `Lib/Motor`.
 - [`0006-api-retirada-como-esqueleto-obsoleto.md`](Decisiones/0006-api-retirada-como-esqueleto-obsoleto.md): `Lib/PermisosEspeciales` volvió como esqueleto que niega y avisa; retirado en la 2.0.
 - [`0007-existe-lee-pages-con-el-page-del-core.md`](Decisiones/0007-existe-lee-pages-con-el-page-del-core.md): por qué `PermisoEspecial::existe()` sale de `pages` y sin `Dinamic`.
-- [`0008-escribe-los-grupos-de-un-usuario.md`](Decisiones/0008-escribe-los-grupos-de-un-usuario.md): la excepción a la 0001: los grupos de un usuario no administrador se escriben desde un controlador aparte, con cinco guardas.
+- [`0008-escribe-los-grupos-de-un-usuario.md`](Decisiones/0008-escribe-los-grupos-de-un-usuario.md): la excepción a la 0001: los grupos de un usuario no administrador se escriben desde un controlador aparte, con sus guardas: la 0, la clave de la instalación, y el mínimo del core 2026.7.
