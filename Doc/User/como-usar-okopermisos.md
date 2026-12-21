@@ -1,4 +1,4 @@
-OkoPermisos responde a las preguntas que la ficha de un rol no contesta: **qué puede hacer de verdad un usuario**, por qué rol le llega cada permiso y **quién perdería un acceso** si lo quitas de un rol. Es un panel de consulta: no cambia ningún permiso, los roles se siguen editando en su ficha.
+OkoPermisos responde a las preguntas que la ficha de un rol no contesta: **qué puede hacer de verdad un usuario**, por qué rol le llega cada permiso y **quién perdería un acceso** si lo quitas de un rol. Es un panel de consulta: no cambia ningún permiso, los roles se siguen editando en su ficha. Lo único que modifica son los **grupos de un usuario**, desde la entrada **Comparar usuarios**, para darle los mismos que a otro: se explica en [Comparar usuarios y copiar sus grupos](comparar-usuarios-y-copiar-grupos.md).
 
 ## ⚙️ Antes de empezar
 
@@ -6,20 +6,21 @@ Abre el panel desde **menú Administrador** → **Permisos**. Lo ve un administr
 
 ⚠️ Quien tenga acceso al panel sin ser administrador ve todos los usuarios y roles, con sus emails. Concede ese acceso con cuidado.
 
-El panel no ofrece botones para crear, guardar ni borrar. Si una petición lo intenta, el programa avisa: «Esta página explica los permisos y no cambia nada: los usuarios, los roles y sus accesos se editan en sus propias fichas.»
+Fuera de **Comparar usuarios**, el panel no ofrece botones para crear, guardar ni borrar. Si una petición lo intenta, el programa avisa: «Esta página explica los permisos y no cambia nada: los usuarios, los roles y sus accesos se editan en sus propias fichas.»
 
 ## 🗂️ Las entradas del panel
 
-El panel tiene siete entradas en el lateral izquierdo, de arriba abajo:
+El panel tiene ocho entradas en el lateral izquierdo, de arriba abajo:
 
-![Entradas del panel Permisos, numeradas del 1 al 7](../Assets/como-usar-okopermisos/01-entradas-del-panel.png)
+![Entradas del panel Permisos, numeradas del 1 al 8](../Assets/como-usar-okopermisos/01-entradas-del-panel.png)
 
 - **Permisos efectivos** (1): una fila por usuario y página, con los roles que le dan el acceso.
 - **Impacto de quitar** (2): quién perdería un acceso si lo quitas de un rol.
 - **Administradores** (3): los usuarios con el indicador de administrador.
 - **Permisos especiales** (4): los permisos especiales que declaran los plugins instalados.
 - **Vista del menú** (5): el menú tal como lo vería un usuario.
-- **Usuarios** (6) y **Grupos** (7): los listados del programa, con su búsqueda y sus órdenes. Al pulsar una fila se abre su ficha, donde se editan.
+- **Comparar usuarios** (6): los grupos de dos usuarios lado a lado y, para un administrador, los botones para copiarlos. Ver [Comparar usuarios y copiar sus grupos](comparar-usuarios-y-copiar-grupos.md).
+- **Usuarios** (7) y **Grupos** (8): los listados del programa, con su búsqueda y sus órdenes. Al pulsar una fila se abre su ficha, donde se editan.
 
 ## 👤 Ver qué puede hacer un usuario
 
@@ -91,4 +92,5 @@ Un administrador lo ve todo pase lo que pase en sus roles, así que el programa 
 
 ## Ver también
 
+- [Comparar usuarios y copiar sus grupos](comparar-usuarios-y-copiar-grupos.md)
 - [Cómo asignar permisos, incluidos los permisos especiales](conceder-un-permiso-especial.md)

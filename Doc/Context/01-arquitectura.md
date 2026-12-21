@@ -1,7 +1,8 @@
 # Arquitectura
 
 OkoPermisos cruza usuarios, roles y páginas del core para explicar los permisos (`facturascripts.ini`: `min_version =
-2026`, `min_php = 8.1`, sin `require`). No crea tablas. Lo único que escribe son los grupos de un usuario no
+2026.7`, `min_php = 8.1`, sin `require`). El mínimo es 2026.7 porque es el primer core que firma el token de los
+formularios, y sin `FS_APP_KEY` válida el plugin no escribe ([0008](Decisiones/0008-escribe-los-grupos-de-un-usuario.md)). No crea tablas. Lo único que escribe son los grupos de un usuario no
 administrador, desde un controlador aparte ([0008](Decisiones/0008-escribe-los-grupos-de-un-usuario.md)); el panel sigue
 sin escribir ([0001](Decisiones/0001-solo-explica-no-escribe.md)).
 
@@ -23,8 +24,10 @@ sin escribir ([0001](Decisiones/0001-solo-explica-no-escribe.md)).
 | `XMLView/` | `ListPermisoEfectivo`, `ListImpactoDeQuitar` y `SettingsOkoPermisosPrefijos` (pestaña en el Panel de control). |
 | `Test/main/` | Un único escenario (`main`). |
 
-Qué toca del core: lee `roles`, `roles_access`, `roles_users`, `users` y `pages`; usa `PanelController`,
-`JoinModel`, `Where`, `DbQuery`, `Tools::settings`, `MenuManager` (como referencia de criterio) y `User::can()`.
+Qué toca del core: lee `roles`, `roles_access`, `roles_users`, `users` y `pages`, y sólo escribe en `roles_users` y, al
+crear un usuario, en `users`, con `User::addRole()`, `removeRole()` y `save()`; usa `PanelController`, `Base\Controller`,
+`JoinModel`, `Where`, `DbQuery`, `Tools::settings`, `AppKey::isDerived()`, `MenuManager` (como referencia de criterio) y
+`User::can()`.
 
 ## Por qué
 

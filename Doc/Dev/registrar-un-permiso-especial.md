@@ -139,6 +139,8 @@ Si el plugin no tiene sentido sin sus permisos, se declara en su `facturascripts
 require = 'OkoPermisos'
 ```
 
+OkoPermisos 2.0 necesita FacturaScripts **2026.7** o posterior, así que un plugin que lo requiera no se podrá activar en un programa anterior aunque su propio `min_version` sea menor. Con un programa anterior, la versión de OkoPermisos que se puede instalar es la 1.09, que tiene la misma API de permisos especiales.
+
 Los controladores van en `Controller/`, como en el paso 1, y las comprobaciones se escriben tal cual.
 
 ### Dependencia opcional
@@ -150,6 +152,8 @@ Si el plugin debe funcionar también sin OkoPermisos, **no se declara en `requir
    ```ini
    min_version = 2026.65
    ```
+
+   Ese mínimo es el del plugin dueño, que funciona sin OkoPermisos. Para que los permisos se activen hace falta además OkoPermisos, que desde la 2.0 pide FacturaScripts 2026.7.
 
    ```php
    namespace FacturaScripts\Plugins\MiPlugin\Controller\OkoPermisos;

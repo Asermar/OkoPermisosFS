@@ -24,7 +24,7 @@ Al construir OkoPermisos aparecieron comportamientos del core que no son evident
 ## 4. `Init`, despliegue y dependencias
 
 - **Un `Init` corre antes que el controlador y puede correr antes del despliegue.** Por eso `existe()` lee `pages` con el `Page` del core.
-- **`Plugins::init()` no recoge los errores de un `Init`**: una clase que no existe tumba la instalación entera. Por eso la API retirada sigue existiendo como esqueleto.
+- **`Plugins::init()` no recoge los errores de un `Init`**: una clase que no existe tumba la instalación entera. Por eso la API retirada volvió como esqueleto en la 1.06 y vivió avisando hasta la 2.0, que la quitó: un plugin que todavía la llame desde su `Init` tumba la instalación.
 - **El despliegue instancia cada clase de `Controller/`** y detecta las abstractas por la palabra clave `abstract`; el despliegue hace `new` de cada una, así que una clase abstracta en `Controller/` no es viable. Por eso la base abstracta está en `Lib/`.
 - **El despliegue borra las páginas sin controlador**, y `roles_access` no tiene clave ajena a `pages`: una concesión sobrevive a su página, pero el core la elimina al guardar las **Reglas** de cualquier rol (`EditRole::removeOrphanAccess()`), y borra una fila por cada página huérfana; el rol solo se borra si, tras esa limpieza, se queda sin ninguna regla.
 

@@ -41,13 +41,18 @@
      "padding": 1
     },
     {
-     "target": "#ListUser-tab",
+     "target": "#CompararUsuarios-tab",
      "label": "6",
      "padding": 1
     },
     {
-     "target": "#ListRole-tab",
+     "target": "#ListUser-tab",
      "label": "7",
+     "padding": 1
+    },
+    {
+     "target": "#ListRole-tab",
+     "label": "8",
      "padding": 1
     }
    ],
@@ -66,6 +71,9 @@
     },
     {
      "wait": 1500
+    },
+    {
+     "eval": "document.querySelectorAll(\"nav.navbar li.fs-menu-item.nav-item:not(#menu_admin):not(#menu_warehouse):not(#menu_purchases):not(#menu_accounting):not(#menu_sales):not(#menu_reports)\").forEach(function (e) { e.remove(); })"
     }
    ]
   },
