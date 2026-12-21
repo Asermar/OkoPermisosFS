@@ -14,8 +14,8 @@
             "idpublication": 5242,
             "assets": {
                 "Assets/como-usar-okopermisos/01-entradas-del-panel.png": {
-                    "url": "/MyFiles/2026/12/9449_forja_zc3bh4d6w9_01_entradas_del_panel.png?myft=e241039ebe4306da0ff77f2e6732bada2e648606711435242c0e0a9f98687d66",
-                    "sha256": "5e8aaff50b2cd06c42ff612fe4e1df75fcec19ed4168fc6e7674e8f934c3b8db"
+                    "url": "/MyFiles/2026/12/10103_forja_rlcfe1pgdj_01_entradas_del_panel.png?myft=a67d4ac3f8e451ff6a65f062df5eaf47adb02f7f49f725816fce4aa314330879",
+                    "sha256": "5ed5f07bb61dae0560e7007b91bef0dd3efcecf202eab30250d94ac086d7e255"
                 },
                 "Assets/como-usar-okopermisos/02-permisos-efectivos.png": {
                     "url": "/MyFiles/2026/12/9450_forja_78saea9vx7_02_permisos_efectivos.png?myft=42c327d9e0223c3386ff991907b449fe353aa28b230fb5056b1bb80f6495218d",
@@ -94,7 +94,26 @@
             "keywords": "comparar usuarios,copiar grupos,clonar grupos,usuario nuevo,mismos permisos,grupos,roles,FS_APP_KEY,2026.7",
             "controllers": "AdminPermisos",
             "visibility": true,
-            "parent": "como-usar-okopermisos.md"
+            "parent": "como-usar-okopermisos.md",
+            "idpublication": 5421,
+            "assets": {
+                "Assets/comparar-usuarios/01-sin-clave.png": {
+                    "url": "/MyFiles/2026/12/10099_forja_5aq1rgepzp_01_sin_clave.png?myft=daed61ee6cac3ddc9a3c7377367a6fac2fa9daa5f0bb5d498b95d21f88a7a6ba",
+                    "sha256": "12add3a987f4ae1f27c067bb3e58f408fae32ab8b01f454933578ab4b4aa6fa4"
+                },
+                "Assets/comparar-usuarios/02-comparacion.png": {
+                    "url": "/MyFiles/2026/12/10100_forja_wwbfgrn2bm_02_comparacion.png?myft=4d91e3735e224e023f78db4e57e7d67a3814151ee9b11047b4027497a377584e",
+                    "sha256": "d8c475d8485519a2d493b1088cdf22ffb679121045d77fe19c4c73249064f358"
+                },
+                "Assets/comparar-usuarios/03-confirmar-clonar.png": {
+                    "url": "/MyFiles/2026/12/10101_forja_xbu0y8xhbf_03_confirmar_clonar.png?myft=418907f540a164b5ccbedacb8eaaaae44e6eb24d108e73e5079c56e3f2a74a74",
+                    "sha256": "0f304a933f3e0e8f758d1a549a9ee9b257cd7345522f69d57a9c8ec37ef08f39"
+                },
+                "Assets/comparar-usuarios/04-usuario-nuevo.png": {
+                    "url": "/MyFiles/2026/12/10102_forja_4dj0ic4r5t_04_usuario_nuevo.png?myft=9cfd2175df41a8c325fdcd39b8cdccea6813cfd63c1f31a5ec7b0f28ac1e6670",
+                    "sha256": "03b8f73f6286afa634fd8aa8cbc652cefef82f30110e90074b4c9695cfd90041"
+                }
+            }
         },
         "compatibilidad.md": {
             "title": "Compatibilidad: qué versión de FacturaScripts necesita cada versión de OkoPermisos",
@@ -105,7 +124,8 @@
             "color": "primary",
             "keywords": "compatibilidad,requisitos,versión mínima,FacturaScripts 2026.7,PHP,qué versión instalar,1.09,2.0",
             "controllers": "AdminPermisos",
-            "visibility": true
+            "visibility": true,
+            "idpublication": 5422
         }
     },
     "Dev": {
