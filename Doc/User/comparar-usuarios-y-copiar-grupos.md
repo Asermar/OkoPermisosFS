@@ -8,6 +8,8 @@ OkoPermisos 2.0 necesita **FacturaScripts 2026.7 o posterior**. Es el primer Fac
 
 Con un FacturaScripts anterior a la 2026.7, quédate en **OkoPermisos 1.09**: explica los permisos igual y no modifica nada.
 
+Qué necesita cada versión y con qué se ha probado, en [Compatibilidad](compatibilidad.md).
+
 ### Sin una FS_APP_KEY válida, OkoPermisos no modifica ningún dato
 
 La firma solo protege si el archivo `config.php` de tu instalación tiene una **`FS_APP_KEY`** válida, de **al menos 32 caracteres**. Si falta o es más corta, FacturaScripts fabrica la clave a partir de la carpeta de instalación y de los datos de conexión a la base de datos, que se pueden adivinar, y con una clave adivinable el código de seguridad se puede falsificar desde otra web.

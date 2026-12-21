@@ -95,6 +95,17 @@
             "controllers": "AdminPermisos",
             "visibility": true,
             "parent": "como-usar-okopermisos.md"
+        },
+        "compatibilidad.md": {
+            "title": "Compatibilidad: qué versión de FacturaScripts necesita cada versión de OkoPermisos",
+            "title_short": "Compatibilidad",
+            "permalink": "compatibilidad",
+            "ordernum": 20,
+            "icon": "fa-solid fa-list-check",
+            "color": "primary",
+            "keywords": "compatibilidad,requisitos,versión mínima,FacturaScripts 2026.7,PHP,qué versión instalar,1.09,2.0",
+            "controllers": "AdminPermisos",
+            "visibility": true
         }
     },
     "Dev": {
