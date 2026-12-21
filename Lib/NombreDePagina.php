@@ -45,10 +45,13 @@ use FacturaScripts\Core\Tools;
  */
 class NombreDePagina
 {
+    /** El grupo de ajustes donde se guarda la lista de prefijos. */
     public const AJUSTES = 'okopermisosprefijos';
 
+    /** La clave del ajuste dentro del grupo `AJUSTES`. */
     public const CLAVE = 'prefijos';
 
+    /** La lista de prefijos que se usa cuando el ajuste está vacío; no se siembra en la base. */
     public const POR_DEFECTO = 'List, Edit, Config, Report, Admin, Send, New, Export, Import';
 
     /** @var array<string, true> los prefijos no válidos ya avisados en esta petición */

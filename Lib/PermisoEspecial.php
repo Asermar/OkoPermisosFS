@@ -146,6 +146,12 @@ abstract class PermisoEspecial extends Controller
         return true;
     }
 
+    /**
+     * Datos de la página del permiso: menú `MENU`, submenú con la familia válida (o `null`), título del permiso,
+     * icono de estrella y fuera del menú (`showonmenu = false`).
+     *
+     * @return array<string, mixed>
+     */
     public function getPageData(): array
     {
         $data = parent::getPageData();

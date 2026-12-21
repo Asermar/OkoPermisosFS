@@ -40,7 +40,7 @@ use FacturaScripts\Test\Traits\LogErrorsTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
- * **El panel único**: siete entradas laterales, cada una un listado o una pantalla.
+ * **El panel único**: ocho entradas laterales, cada una un listado o una pantalla.
  *
  * Todo se prueba por el camino real —`privateCore` con una petición de verdad— y no llamando a
  * `createViews` a mano: lo que se quiere cazar es justo lo que hace el panel por encima de las vistas
@@ -57,6 +57,7 @@ final class AdminPermisosTest extends TestCase
         'ListUser-admins' => ListView::class,
         'PermisosEspeciales' => HtmlView::class,
         'VistaDelMenu' => HtmlView::class,
+        'CompararUsuarios' => HtmlView::class,
         'ListUser' => ListView::class,
         'ListRole' => ListView::class,
     ];
@@ -128,11 +129,11 @@ final class AdminPermisosTest extends TestCase
 
     /**
      * @description
-     * **Siete entradas, en su orden, y TODAS activas.** La trampa es de `PanelController`: desactiva todas
+     * **Ocho entradas, en su orden, y TODAS activas.** La trampa es de `PanelController`: desactiva todas
      * las vistas menos la primera si la principal «no tiene datos», y lo mide con `$model->exists()`, que
      * en una lista es siempre falso. Sin el `hasData` de `loadData()` el panel enseñaría una sola entrada.
      */
-    public function testSieteEntradasEnSuOrdenYTodasActivas(): void
+    public function testOchoEntradasEnSuOrdenYTodasActivas(): void
     {
         $controlador = $this->ejecutar($this->nuevoUsuario('okopanel1', true), []);
 
@@ -381,7 +382,7 @@ final class AdminPermisosTest extends TestCase
     {
         $db = new DataBase();
         $huella = [];
-        foreach (['users', 'pages', 'roles', 'roles_access'] as $tabla) {
+        foreach (['users', 'pages', 'roles', 'roles_access', 'roles_users'] as $tabla) {
             $huella[$tabla] = array_map('json_encode', $db->select('SELECT * FROM ' . $tabla));
         }
 

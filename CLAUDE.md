@@ -1,8 +1,8 @@
 # OkoPermisos — guía para Claude Code
 
-Plugin de **FacturaScripts** que **explica** los permisos y no los cambia: el cruce usuario × página
-con los roles que lo conceden, qué se pierde de verdad al quitar un acceso, y el menú de un usuario
-tal como lo vería. Qué hace y por qué, en el `README.md`; aquí lo que hace falta para **tocarlo**.
+Plugin de **FacturaScripts** que **explica** los permisos: el cruce usuario × página con los roles que
+lo conceden, qué se pierde de verdad al quitar un acceso, y el menú de un usuario tal como lo vería. Lo
+único que escribe son los grupos de un usuario no administrador, para darle los mismos que a otro. Qué hace y por qué, en el `README.md`; aquí lo que hace falta para **tocarlo**.
 
 ## Lo que hay que saber antes de escribir una línea
 
@@ -13,9 +13,30 @@ tal como lo vería. Qué hace y por qué, en el `README.md`; aquí lo que hace f
   llevó a buscar restricciones inexistentes en el core cuando lo que faltaba era el acceso a la ficha.
 - **`RoleAccess::clear()` pone `allowexport` e `allowimport` a `true`.** Un acceso creado sin tocarlos
   deja sacar los datos aunque no deje modificarlos.
-- **Nada aquí escribe permisos**, a propósito: la poda se hace con el panel de roles del core. Una
+- **El panel no escribe permisos**, a propósito: la poda se hace con el panel de roles del core. Una
   pantalla que escriba puede dejar a su dueño fuera de su instalación. Tampoco los especiales: se
   conceden en la ficha del rol, como cualquier página.
+- **La única excepción son los grupos de un usuario** (`Doc/Context/Decisiones/0008`): clonar, completar,
+  añadir uno, o crear un usuario a partir de otro, desde la pestaña «Comparar usuarios». **Toda** esa
+  escritura vive en `Controller/OkoPermisosEscribirGrupos.php`, nunca en `AdminPermisos`, y sólo con
+  `User::addRole()`/`removeRole()`/`save()` del core, en transacción. Sus guardas (clave de la instalación,
+  token, sólo admin, origen y destino existen y son distintos, no uno mismo, ningún admin) van ahí antes
+  de escribir; la pestaña las consulta en `Lib/GruposDeUsuario` y en `AppKey` sólo para no pintar botones
+  que se negarían.
+- **Sin `FS_APP_KEY` en `config.php` no se escribe nada** (0008, guarda 0, decisión de Alexis del
+  20-dic-2026): `AppKey::isDerived()` dice que la clave sale de `FS_FOLDER` y de las credenciales de la
+  base, y un token firmado con ella se puede falsificar. Va antes que el token, para no consumirlo. En el
+  escritor la pregunta pasa por `claveDerivada()`, que existe **sólo para los tests**: el core lee la clave
+  de una constante, un `define()` no se deshace y el `config.php` del entorno de test no la define. No la
+  quites ni la «simplifiques»: la vigilan dos tests sobre el controlador real, uno de ellos en proceso aparte.
+- **El escritor hereda de `Core\Base\Controller`, no de `Template\Controller`**: éste valida el token sin
+  el nick en la semilla de `MultiRequestProtection`, y el `formToken()` de la pestaña lo lleva
+  (`Base\Controller::privateCore`), así que no valdría.
+- **El core no conserva los mensajes tras un `redirect()`.** Por eso el escritor vuelve al instante con
+  `?resultado=` de la lista cerrada `AdminPermisos::RESULTADOS` si sale bien, y si falla pinta los
+  mensajes y vuelve con `Refresh` a los 5 s, como `SendMail`.
+- **La guarda «no uno mismo» no puede dispararse sola**: quien escribe es admin y un destino admin ya se
+  niega. Va antes que la de admin para que el mensaje sea el suyo, y su test mira el mensaje, no la base.
 - **Quién ABRE el panel lo decide el sistema de permisos de FacturaScripts**, como con cualquier otra
   página: se concede por rol. Es el diseño, no un descuido —decisión de Alexis: el panel va dentro del
   sistema de permisos de FS, y cómo se maneja es cosa de los administradores—. **No le pongas un
@@ -132,7 +153,8 @@ el punto a controlar llama a `PermisoEspecial::exigir(MiPermiso::class)`.
   `MenuDelUsuario::especiales()` arma un nodo aparte, evaluado **por roles** (un admin, sin el flag),
   con «acceso sin efecto: no tiene el permiso» para el acceso sin `update`: ese acceso no da el permiso
   ni abre la hoja, que se abre con `AdminPermisos`.
-- **Lo que había antes y ya no**: registro en memoria desde `Init` (`PermisosEspeciales::registrar`), el
+- **Lo que había antes y ya no**: registro en memoria desde `Init` (`PermisosEspeciales::registrar`, cuyo
+  esqueleto obsoleto se retiró en la 2.0), el
   ajuste `okopermisos` con un rol por permiso y la pestaña que lo guardaba. Convertir ese ajuste en
   concesiones es cosa del plugin dueño —es quien sabe qué página corresponde a cada código viejo—, con
   una migración propia que lea `Tools::settings('okopermisos', <código>)`.
@@ -237,9 +259,19 @@ la página sin acceso, el admin, y que la Vista del menú no cuente lo que no ti
 el **orden** del árbol y el destino del botón, `PermisosEspecialesTest` los permisos especiales
 —`update` sí/no, admin, no instalado, sin sesión, fuera de todo menú, la puerta de la hoja, el mensaje,
 efectivos e impacto, el nodo de la Vista del menú, `existe()`, las cuatro formas de nombrar un permiso
-y que todo vale sin `Dinamic`—, y `AdminPermisosTest` el **panel**: sus siete entradas activas y en
+y que todo vale sin `Dinamic`—, y `AdminPermisosTest` el **panel**: sus ocho entradas activas y en
 orden, el filtro «Tiene acceso» que arranca en «sí», la búsqueda y los filtros dentro de una pestaña y el
-destino de las filas.
+destino de las filas. `GruposDeUsuarioTest` prueba la comparación y la escritura de grupos por el camino
+real (`privateCore` con token): clonar, completar, añadir, usuario nuevo (los siete campos, el grupo por
+defecto, la repetición de la contraseña), cada guarda violada sin escribir nada, el token reutilizado o
+manipulado y la transacción, también si una escritura lanza o el `commit()` falla sin lanzar; catorce mutaciones dirigidas,
+una por guarda más el rollback, el grupo por defecto, la repetición vacía, el rollback ante una excepción y
+el retorno del `commit()`, caen todas. Sin `FS_APP_KEY`: el escritor no escribe nada con ninguna acción y no
+consume el token, `claveDerivada()` del controlador real contesta lo que el core (en el proceso normal, y con
+la clave definida en proceso aparte), y la pestaña, pintada con `Html::render`, enseña la comparación y el
+aviso sin ningún formulario hacia el escritor; siete mutaciones más, todas en rojo. Los tests de escritura
+fijan la clave con `escritor()` (fuerte salvo que se pida). La pestaña con clave fuerte no se prueba: forzarla
+exige el proceso aparte, donde no se pinta el panel.
 
 - **`PuntosDeExtensionTest` prueba los huecos con un plugin sonda.** Twig no deja redefinir
   `getIncludeViews` (`StagingExtension::addFunction` lanza «already registered»), así que un hueco sólo
@@ -305,8 +337,8 @@ administradores sean sólo uno y ningún acceso siga concedido «por si acaso».
 - ¿Se **publica el árbol de un admin** en verde, o se sigue avisando de que no describe lo que ve? Hoy
   avisa y muestra lo que le quedaría **sin** el flag, que es lo útil para la poda, pero se lee raro.
 - niebla: si esta pantalla debería poder **proponer** la poda —listar los accesos redundantes de un rol
-  como una sola sugerencia— sin llegar a escribirla. Roza el «no escribe permisos» de arriba, que es
-  deliberado; la línea exacta no está enunciada.
+  como una sola sugerencia— sin llegar a escribirla. Roza el «el panel no escribe permisos» de arriba, que
+  es deliberado; la línea exacta no está enunciada.
 
 ### Fuera de alcance
 
@@ -314,7 +346,8 @@ administradores sean sólo uno y ningún acceso siga concedido «por si acaso».
   del menú `permisos-especiales` —o la general— en las Reglas de un rol los concede todos a la vez, igual
   que marcar el menú de Contabilidad concede todo Contabilidad. Es el comportamiento esperado de
   FacturaScripts y no se cambia (Alexis, 15-oct-2026).
-- **Escribir permisos.** Decidido: la limpieza se hace en el panel de roles del core.
+- **Escribir accesos de grupos (`roles_access`)** o cualquier cosa que no sean los grupos de un usuario.
+  Decidido: la limpieza se hace en el panel de roles del core (0001; la excepción de los grupos, 0008).
 - **Un botón «Conceder» en OkoPermisos.** Un permiso especial se concede en la ficha del rol, como
   cualquier página; esta pantalla no escribe permisos.
 - **La matriz usuarios × permisos especiales.** Con decenas de permisos no se puede usar; «quién tiene

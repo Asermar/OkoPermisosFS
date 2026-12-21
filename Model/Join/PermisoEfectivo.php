@@ -132,6 +132,7 @@ use FacturaScripts\Plugins\OkoPermisos\Lib\NombreDePagina;
  */
 class PermisoEfectivo extends JoinModel
 {
+    /** Deja `nick` y `pagina` vacíos. */
     public function clear(): void
     {
         parent::clear();
@@ -139,6 +140,11 @@ class PermisoEfectivo extends JoinModel
         $this->pagina = '';
     }
 
+    /**
+     * Los campos de la vista, con su expresión SQL.
+     *
+     * @return array<string, string>
+     */
     protected function getFields(): array
     {
         return [
@@ -179,6 +185,7 @@ class PermisoEfectivo extends JoinModel
         ];
     }
 
+    /** El `FROM` de la vista. */
     protected function getSQLFrom(): string
     {
         return '(SELECT u.nick, pg.name AS pagename,'
@@ -220,6 +227,11 @@ class PermisoEfectivo extends JoinModel
             . ' LEFT JOIN pages p ON p.name = e.pagename';
     }
 
+    /**
+     * Las tablas que lee la vista.
+     *
+     * @return string[]
+     */
     protected function getTables(): array
     {
         return ['users', 'roles_users', 'roles_access', 'pages'];

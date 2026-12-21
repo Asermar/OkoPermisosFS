@@ -1,0 +1,239 @@
+{
+ "base_url": "http://localhost:8000/",
+ "login": true,
+ "output_dir": "Doc/Assets/conceder-un-permiso-especial",
+ "viewport": {
+  "width": 1280,
+  "height": 900,
+  "scale": 1
+ },
+ "captures": [
+  {
+   "name": "01-indice-de-permisos-especiales",
+   "url": "AdminPermisos?activetab=PermisosEspeciales",
+   "highlight": [
+    {
+     "target": "#PermisosEspeciales-tab",
+     "label": "1"
+    },
+    {
+     "target": "tr.okopermisos-familia",
+     "label": "2"
+    },
+    {
+     "target": "text=Reabrir un parte cerrado",
+     "label": "3",
+     "arrow": "right"
+    }
+   ],
+   "clip": [
+    "#ListPermisoEfectivo-tab",
+    "#PermisosEspeciales table"
+   ]
+  },
+  {
+   "name": "02-reglas-del-rol",
+   "url": "EditRole?code=tecnicos",
+   "steps": [
+    {
+     "click": "a[href=\"#RoleAccess\"]"
+    },
+    {
+     "click": "text=Menú Permisosespeciales"
+    },
+    {
+     "wait": 500
+    }
+   ],
+   "highlight": [
+    {
+     "target": "a[href=\"#RoleAccess\"]",
+     "label": "1"
+    },
+    {
+     "target": "text=Menú Permisosespeciales",
+     "label": "2"
+    },
+    {
+     "target": "#checkbox-large-show-PermisoReabrirParte",
+     "label": "3",
+     "padding": 7
+    },
+    {
+     "target": "#checkbox-large-update-PermisoReabrirParte",
+     "label": "4",
+     "padding": 7
+    },
+    {
+     "target": "#RoleAccess .btn-spin-action",
+     "label": "5"
+    }
+   ],
+   "clip": [
+    "a[href=\"#RoleAccess\"]",
+    "#checkbox-large-delete-PermisoReabrirParte"
+   ],
+   "margin": 30
+  },
+  {
+   "name": "03-hoja-del-permiso",
+   "url": "PermisoReabrirParte",
+   "highlight": [
+    {
+     "target": ".alert.alert-info",
+     "label": "1"
+    },
+    {
+     "target": ".container-fluid .card:nth-of-type(2)",
+     "label": "2"
+    }
+   ],
+   "clip": [
+    ".container-fluid .card",
+    ".container-fluid .card:nth-of-type(2)"
+   ],
+   "margin": 24
+  },
+  {
+   "name": "04-permisos-efectivos",
+   "url": "AdminPermisos?activetab=ListPermisoEfectivo",
+   "steps": [
+    {
+     "click": "text=Filtros"
+    },
+    {
+     "select": "select[name=\"filternick\"]",
+     "value": ""
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "fill": "#ListPermisoEfectivo input[name=\"query\"]",
+     "value": "PermisoReabrirParte"
+    },
+    {
+     "eval": "document.querySelector('#ListPermisoEfectivo input[name=\"query\"]').form.submit()"
+    },
+    {
+     "wait": 1500
+    }
+   ],
+   "highlight": [
+    {
+     "target": "#ListPermisoEfectivo input[name=\"query\"]",
+     "label": "1"
+    },
+    {
+     "target": "text=Puede escribir",
+     "label": "2"
+    }
+   ],
+   "clip": [
+    "#ListPermisoEfectivo-tab",
+    "#ListPermisoEfectivo table"
+   ],
+   "margin": 14
+  },
+  {
+   "name": "05-lista-de-roles",
+   "url": "ListUser?activetab=ListRole",
+   "highlight": [
+    {
+     "target": "text=Jefatura de taller"
+    }
+   ],
+   "clip": [
+    "nav.navbar",
+    "table"
+   ]
+  },
+  {
+   "name": "06-reglas-de-un-rol",
+   "url": "EditRole?code=jefatura",
+   "steps": [
+    {
+     "click": "a[href=\"#RoleAccess\"]"
+    },
+    {
+     "click": "text=Menú Informes"
+    },
+    {
+     "wait": 500
+    }
+   ],
+   "highlight": [
+    {
+     "target": "a[href=\"#RoleAccess\"]",
+     "label": "1"
+    },
+    {
+     "target": "text=Menú Informes",
+     "label": "2"
+    },
+    {
+     "target": "#checkbox-large-show-MegaSearch",
+     "label": "3",
+     "padding": 7
+    },
+    {
+     "target": "#checkbox-large-update-MegaSearch",
+     "label": "4",
+     "padding": 7
+    },
+    {
+     "target": "#RoleAccess .btn-spin-action",
+     "label": "5"
+    }
+   ],
+   "clip": [
+    "a[href=\"#RoleAccess\"]",
+    "#checkbox-large-delete-MegaSearch",
+    "#checkbox-large-delete-Dashboard"
+   ],
+   "margin": 30
+  },
+  {
+   "name": "07-usuarios-de-un-rol",
+   "url": "EditRole?code=jefatura",
+   "steps": [
+    {
+     "click": "a[href=\"#EditRoleUser\"]"
+    },
+    {
+     "click": "text=Añadir"
+    },
+    {
+     "wait": 800
+    }
+   ],
+   "highlight": [
+    {
+     "target": "a[href=\"#EditRoleUser\"]",
+     "label": "1"
+    },
+    {
+     "target": "text=Añadir",
+     "label": "2"
+    },
+    {
+     "target": "#EditRoleUser select",
+     "nth": 0,
+     "label": "3"
+    },
+    {
+     "target": "#EditRoleUser button.btn-success",
+     "label": "4"
+    }
+   ],
+   "clip": [
+    "a[href=\"#EditRoleUser\"]",
+    "#EditRoleUser"
+   ],
+   "margin": 4
+  }
+ ],
+ "hide": [
+  "p.text-muted.small"
+ ]
+}

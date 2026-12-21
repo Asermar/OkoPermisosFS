@@ -90,6 +90,7 @@ class Motor
         return "'" . (new DataBase())->escapeString($texto) . "'";
     }
 
+    /** Si la instalación usa PostgreSQL, según `db_type`. */
     private static function esPostgresql(): bool
     {
         return 'postgresql' === strtolower((string)Tools::config('db_type'));

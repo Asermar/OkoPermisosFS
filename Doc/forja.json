@@ -1,28 +1,160 @@
 {
     "User": {
+        "como-usar-okopermisos.md": {
+            "title": "Cómo usar OkoPermisos para ver quién puede hacer qué",
+            "title_short": "Usar OkoPermisos",
+            "permalink": "como-usar-okopermisos",
+            "ordernum": 5,
+            "imageurl": "Doc/Assets/como-usar-okopermisos/02-permisos-efectivos.png",
+            "icon": "fa-solid fa-user-shield",
+            "color": "primary",
+            "keywords": "permisos,permisos efectivos,roles,usuarios,impacto de quitar,vista del menú,administradores,auditar permisos,quién puede",
+            "controllers": "AdminPermisos",
+            "visibility": true,
+            "idpublication": 5242,
+            "assets": {
+                "Assets/como-usar-okopermisos/01-entradas-del-panel.png": {
+                    "url": "/MyFiles/2026/12/9449_forja_zc3bh4d6w9_01_entradas_del_panel.png?myft=e241039ebe4306da0ff77f2e6732bada2e648606711435242c0e0a9f98687d66",
+                    "sha256": "5e8aaff50b2cd06c42ff612fe4e1df75fcec19ed4168fc6e7674e8f934c3b8db"
+                },
+                "Assets/como-usar-okopermisos/02-permisos-efectivos.png": {
+                    "url": "/MyFiles/2026/12/9450_forja_78saea9vx7_02_permisos_efectivos.png?myft=42c327d9e0223c3386ff991907b449fe353aa28b230fb5056b1bb80f6495218d",
+                    "sha256": "fd9bc6cb758898d1e44e4f11ca74042e416471f08b90ffd1bfb3115f8e4be16c"
+                },
+                "Assets/como-usar-okopermisos/03-impacto-de-quitar.png": {
+                    "url": "/MyFiles/2026/12/9451_forja_yckujlmgyw_03_impacto_de_quitar.png?myft=c98f70c11dd2c90b468e25de09c636ffc3e37b187867a59e5723ac6e3cb6f204",
+                    "sha256": "9048b4519a9b590bc4810fccf918bf4be4902a16723ffb85f26b349689df5fc4"
+                },
+                "Assets/como-usar-okopermisos/04-vista-del-menu.png": {
+                    "url": "/MyFiles/2026/12/9452_forja_uxzuu0uqoa_04_vista_del_menu.png?myft=9bb8c4ec0648dd536b91480211255a56bacc57f9d6f731851799be21a5aaaa0e",
+                    "sha256": "8dda928166a7acd3d21a727c4e76831e8dc11f2215fd2de0226ae35a3659c60e"
+                },
+                "Assets/como-usar-okopermisos/05-menu-desplegado.png": {
+                    "url": "/MyFiles/2026/12/9453_forja_gxjwvguski_05_menu_desplegado.png?myft=14f1aaca7bf210ec8a02bd109fb62d810c30bf9e3b74f1e18c5c61d839741835",
+                    "sha256": "6c5731a5653e2a3512e91baf8e08d952da0f3f7cbc8d94262086a5acd9591e2e"
+                },
+                "Assets/como-usar-okopermisos/06-vista-del-menu-de-un-administrador.png": {
+                    "url": "/MyFiles/2026/12/9454_forja_ivtikyvbut_06_vista_del_menu_de_un_administrador.png?myft=6ff9927c40272daa94db63b38ba35317498be2e99b25c9eb083c240d4f0397fe",
+                    "sha256": "e798d340f49a9a8c987994197e3b179b93b988aee1a1db6bae9408472383c959"
+                }
+            }
+        },
         "conceder-un-permiso-especial.md": {
-            "title": "Cómo conceder un permiso especial y ver quién lo tiene",
-            "title_short": "Conceder un permiso especial",
+            "title": "Cómo asignar permisos a un grupo, incluidos los permisos especiales",
+            "title_short": "Asignar permisos",
             "permalink": "conceder-un-permiso-especial",
             "ordernum": 10,
             "imageurl": "Doc/Assets/conceder-un-permiso-especial/02-reglas-del-rol.png",
             "icon": "fa-solid fa-star",
             "color": "primary",
-            "keywords": "permisos,permiso especial,roles,reglas,conceder,quién tiene acceso",
-            "controllers": "AdminPermisos",
-            "visibility": true
+            "keywords": "permisos,roles,reglas,asignar permisos,dar acceso,permiso especial,conceder,quién tiene acceso,usuarios",
+            "controllers": "AdminPermisos,EditRole,ListUser,EditUser",
+            "visibility": true,
+            "idpublication": 5218,
+            "assets": {
+                "Assets/conceder-un-permiso-especial/05-lista-de-roles.png": {
+                    "url": "/MyFiles/2026/12/9455_forja_gixcpw9qe7_05_lista_de_roles.png?myft=c1d455b147ebc3cf7d83a8cd2b10c3a769145ded85326f886466fa981a2ecb01",
+                    "sha256": "b1fcb89354238aa5590a21fe41a2725e87a456a716a44b25b5dd3053e8f773bb"
+                },
+                "Assets/conceder-un-permiso-especial/06-reglas-de-un-rol.png": {
+                    "url": "/MyFiles/2026/12/9456_forja_w2zifsmggh_06_reglas_de_un_rol.png?myft=fe48a293906bbe587124023936c206c15773ad8870e18d3176ec21c5056880ed",
+                    "sha256": "eeced92f14cadf130e12ee43a8e2b2d97ad4c86a2e5ce0403ddc77192b007765"
+                },
+                "Assets/conceder-un-permiso-especial/07-usuarios-de-un-rol.png": {
+                    "url": "/MyFiles/2026/12/9457_forja_itipqrmxlj_07_usuarios_de_un_rol.png?myft=917c03376bd5271c613a70cb439350154803b175d1027ea8ceeacee2c5521e38",
+                    "sha256": "c8a12d50b0df5f58076a7f56b4bff80539fc1f39c9f67e33655ef244e01f02e5"
+                },
+                "Assets/conceder-un-permiso-especial/01-indice-de-permisos-especiales.png": {
+                    "url": "/MyFiles/2026/12/9458_forja_oj9m2i3rqf_01_indice_de_permisos_especiales.png?myft=1b01deb6eca60fdcc0929232b2fdb6054286dc27cc889396f7f6901b45d89389",
+                    "sha256": "718f0b972aef435e49cd2bcdc87d314589bdc93248ba4552d74b7a37d8525e4e"
+                },
+                "Assets/conceder-un-permiso-especial/02-reglas-del-rol.png": {
+                    "url": "/MyFiles/2026/12/9459_forja_lzefd44sjn_02_reglas_del_rol.png?myft=66600eacb3dba4b5f43c566457d99eb1c36c12b400f8c91bbe0aad706a9ff3a8",
+                    "sha256": "a264d9b14b91894747d58f4216ad466270293bbd34f6c34e7c09ec395e10587c"
+                },
+                "Assets/conceder-un-permiso-especial/03-hoja-del-permiso.png": {
+                    "url": "/MyFiles/2026/12/9460_forja_03aevqored_03_hoja_del_permiso.png?myft=16d4721f1500e1f0c5cb59a54d7def1b3e164ff50d6e1d1e87bb56b488d9fc6b",
+                    "sha256": "36280bbff2fcda99ac11c63f71dcb5fd8e13636a2426815ddbe6135843e4451f"
+                },
+                "Assets/conceder-un-permiso-especial/04-permisos-efectivos.png": {
+                    "url": "/MyFiles/2026/12/9461_forja_qfd3ijrngx_04_permisos_efectivos.png?myft=076c35995e79853998fa80923d9def50f77dd73f11637aa268e4c145e0590b42",
+                    "sha256": "0b68a2b168b61d23187282d0cfe96f5f3363b31f7efd455ad4baead28e86a473"
+                }
+            },
+            "parent": "como-usar-okopermisos.md"
         }
     },
     "Dev": {
+        "como-esta-hecho-okopermisos.md": {
+            "title": "Cómo está hecho OkoPermisos",
+            "title_short": "Cómo está hecho",
+            "permalink": "como-esta-hecho-okopermisos",
+            "ordernum": 5,
+            "icon": "fa-solid fa-diagram-project",
+            "color": "info",
+            "keywords": "okopermisos,arquitectura,plugin,permisos,PanelController,JoinModel,solo lectura,colaborar",
+            "visibility": true,
+            "idpublication": 5243
+        },
+        "de-donde-salen-los-datos-de-okopermisos.md": {
+            "title": "De dónde salen los datos de OkoPermisos: las vistas y lo que lee del core",
+            "title_short": "De dónde salen los datos",
+            "permalink": "de-donde-salen-los-datos-de-okopermisos",
+            "ordernum": 10,
+            "icon": "fa-solid fa-database",
+            "color": "info",
+            "keywords": "PermisoEfectivo,ImpactoDeQuitar,JoinModel,roles_access,roles_users,permisos efectivos,vistas",
+            "visibility": true,
+            "parent": "como-esta-hecho-okopermisos.md",
+            "idpublication": 5244
+        },
+        "el-sql-de-okopermisos-en-mysql-y-postgresql.md": {
+            "title": "El SQL de OkoPermisos en MySQL/MariaDB y PostgreSQL",
+            "title_short": "SQL en dos motores",
+            "permalink": "el-sql-de-okopermisos-en-mysql-y-postgresql",
+            "ordernum": 20,
+            "icon": "fa-solid fa-server",
+            "color": "info",
+            "keywords": "PostgreSQL,MySQL,MariaDB,Motor,GROUP_CONCAT,STRING_AGG,colación,SQL",
+            "visibility": true,
+            "parent": "como-esta-hecho-okopermisos.md",
+            "idpublication": 5245
+        },
+        "decisiones-de-diseno-de-okopermisos.md": {
+            "title": "Decisiones de diseño de OkoPermisos",
+            "title_short": "Decisiones de diseño",
+            "permalink": "decisiones-de-diseno-de-okopermisos",
+            "ordernum": 30,
+            "icon": "fa-solid fa-scale-balanced",
+            "color": "info",
+            "keywords": "decisiones,diseño,solo lectura,permiso especial,PermisoEspecial,API obsoleta,PermisosEspeciales",
+            "visibility": true,
+            "parent": "como-esta-hecho-okopermisos.md",
+            "idpublication": 5246
+        },
+        "trampas-del-core-que-okopermisos-ya-pago.md": {
+            "title": "Trampas del core que OkoPermisos ya pagó",
+            "title_short": "Trampas del core",
+            "permalink": "trampas-del-core-que-okopermisos-ya-pago",
+            "ordernum": 40,
+            "icon": "fa-solid fa-triangle-exclamation",
+            "color": "warning",
+            "keywords": "PanelController,JoinModel,MenuManager,Init,getIncludeViews,errores,trampas",
+            "visibility": true,
+            "parent": "como-esta-hecho-okopermisos.md",
+            "idpublication": 5247
+        },
         "registrar-un-permiso-especial.md": {
             "title": "Registrar un permiso especial desde un plugin",
             "title_short": "Registrar un permiso especial",
             "permalink": "registrar-un-permiso-especial",
-            "ordernum": 10,
+            "ordernum": 50,
             "icon": "fa-solid fa-code",
             "color": "info",
             "keywords": "permisos,permiso especial,PermisoEspecial,exigir,puede,dependencia opcional",
-            "visibility": true
+            "visibility": true,
+            "idpublication": 5217,
+            "parent": "como-esta-hecho-okopermisos.md"
         }
     }
 }
