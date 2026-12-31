@@ -4,7 +4,7 @@ Qué necesita cada versión de OkoPermisos para funcionar y con qué se ha proba
 
 | Necesita | Tipo | Mínimo | Probado con |
 |---|---|---|---|
-| Core de FacturaScripts | obligatoria | 2026.7 | 2026.7, 2026.71, 2026.72, 2026.8, 2026.85 y 2026.9, con MariaDB y PostgreSQL |
+| Core de FacturaScripts | obligatoria | 2026.7 | 2026.7, 2026.71, 2026.72, 2026.8, 2026.85, 2026.9 y 2026.95, con MariaDB y PostgreSQL |
 | PHP | obligatoria | 8.1 | 8.1, 8.2, 8.3, 8.4 y 8.5 |
 
 FacturaScripts comprueba que los plugins obligatorios estén activos, pero no su versión: los mínimos de otros plugins y las dependencias opcionales los documentamos nosotros.
@@ -18,7 +18,7 @@ Qué cambia respecto a la 1.09:
 
 | Necesita | Tipo | Mínimo | Probado con |
 |---|---|---|---|
-| Core de FacturaScripts | obligatoria | 2026 | de la 2026 a la 2026.9 (2026, 2026.1, 2026.2, 2026.3, 2026.4, 2026.5, 2026.6, 2026.65, 2026.7, 2026.71, 2026.72, 2026.8, 2026.85 y 2026.9), con MariaDB y PostgreSQL |
+| Core de FacturaScripts | obligatoria | 2026 | de la 2026 a la 2026.95 (2026, 2026.1, 2026.2, 2026.3, 2026.4, 2026.5, 2026.6, 2026.65, 2026.7, 2026.71, 2026.72, 2026.8, 2026.85, 2026.9 y 2026.95), con MariaDB y PostgreSQL |
 | PHP | obligatoria | 8.1 | 8.1, 8.2, 8.3, 8.4 y 8.5 |
 
 FacturaScripts comprueba que los plugins obligatorios estén activos, pero no su versión: los mínimos de otros plugins y las dependencias opcionales los documentamos nosotros.
@@ -31,7 +31,7 @@ Qué cambia respecto a la 1.06:
 
 | Necesita | Tipo | Mínimo | Probado con |
 |---|---|---|---|
-| Core de FacturaScripts | obligatoria | 2026 | de la 2026 a la 2026.9 (las mismas catorce versiones), solo con MariaDB o MySQL: con PostgreSQL falla |
+| Core de FacturaScripts | obligatoria | 2026 | de la 2026 a la 2026.95 (las mismas quince versiones), solo con MariaDB o MySQL: con PostgreSQL falla |
 | PHP | obligatoria | 8.1 | 8.1, 8.2, 8.3, 8.4 y 8.5 |
 
 FacturaScripts comprueba que los plugins obligatorios estén activos, pero no su versión: los mínimos de otros plugins y las dependencias opcionales los documentamos nosotros.
